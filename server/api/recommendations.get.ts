@@ -1,5 +1,5 @@
-import { fetchRecommendations } from '@/server/utils/recommendations'
+import { handleRecommendationsRequest } from '@/server/utils/recommendations'
 
-export default defineEventHandler(async () => {
-  return await fetchRecommendations()
+export default defineEventHandler(async (event) => {
+  return await handleRecommendationsRequest(event, 'GET')
 })
