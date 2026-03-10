@@ -390,7 +390,7 @@
                     :class="{ 'pt-16': autocompleteSuggestions.length }"
                   >
 	                    <article
-	                      v-for="product in blendedSearchResults"
+	                      v-for="product in searchResults"
 	                      :key="product.id"
 	                      class="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
 	                    >
@@ -420,9 +420,6 @@
 		                      <div class="mt-4">
 		                        <p class="text-sm font-semibold text-slate-900">
 		                          {{ product.name }}
-		                        </p>
-		                        <p v-if="product.recoSource === 'abtasty'" class="mt-1 text-xs font-semibold text-emerald-600">
-		                          Handpicked for you by AB Tasty
 		                        </p>
 		                        <p class="text-xs uppercase tracking-wide text-slate-500" v-if="product.brand">
 	                          {{ product.brand }}
@@ -523,7 +520,8 @@ import type { Product } from '@/types/product'
 
 interface ApiSearchHit {
   id: number | string
-  name: string
+  name?: string
+  title?: string
   img_link?: string
   link?: string
   beforePrice?: number | string | null
@@ -533,6 +531,7 @@ interface ApiSearchHit {
   discountPercentage?: number | string | null
   discount_percentage?: number | string | null
   discount_percent?: number | string | null
+  discountpercentage?: number | string | null
   sku?: string | number | null
   size?: string[] | string | number | null
   brand?: string | null
@@ -638,10 +637,6 @@ const isFilterPanelOpen = ref(true)
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1024)
 const searchQuery = ref('')
 const searchResults = ref<SearchHit[]>([])
-const searchRecommendations = ref<SearchHit[]>([])
-const searchRecommendationsLoading = ref(false)
-let searchRecoKey = ''
-let searchRecoRequestId = 0
 const searchError = ref('')
 const isSearching = ref(false)
 const isLoadingMore = ref(false)
@@ -657,15 +652,6 @@ const autocompleteSuggestions = ref<string[]>([])
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalHits = ref(0)
-
-const blendedSearchResults = computed(() => {
-  if (!searchRecommendations.value.length) return searchResults.value
-
-  const resultIds = new Set(searchResults.value.map((hit) => hit.id))
-  const uniqueRecos = searchRecommendations.value.filter((hit) => !resultIds.has(hit.id))
-  if (!uniqueRecos.length) return searchResults.value
-  return [...uniqueRecos, ...searchResults.value]
-})
 
 const hasMinimumQuery = computed(() => searchQuery.value.trim().length >= 2)
 const isDesktop = computed(() => viewportWidth.value >= 1024)
@@ -733,7 +719,7 @@ const normalizeTag = (value: unknown): string | null => {
 
 const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
   id: String(hit.id),
-  name: hit.name,
+  name: hit.name?.trim() || hit.title?.trim() || 'Product',
   image: hit.img_link || FALLBACK_IMAGE,
   link: hit.link || `/products/${hit.id}`,
   beforePrice: normalizePrice(hit.beforePrice)
@@ -748,7 +734,8 @@ const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
   price: normalizePrice(hit.price),
   discountPercentage: normalizeDiscountPercentage(hit.discountPercentage)
     ?? normalizeDiscountPercentage(hit.discount_percentage)
-    ?? normalizeDiscountPercentage(hit.discount_percent),
+    ?? normalizeDiscountPercentage(hit.discount_percent)
+    ?? normalizeDiscountPercentage(hit.discountpercentage),
   sku: typeof hit.sku === 'string' || typeof hit.sku === 'number' ? String(hit.sku).trim() || null : null,
   sizes: (() => {
     const normalizeSizes = (value: unknown): string[] => {
@@ -788,58 +775,6 @@ const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
       ? [hit.category_id.trim()].filter(Boolean)
       : []
 })
-
-const fetchSearchRecommendations = async (itemIds: string[]) => {
-  if (!import.meta.client) return
-  if (itemIds.length === 0) {
-    searchRecommendations.value = []
-    searchRecoKey = ''
-    return
-  }
-
-  const nextKey = itemIds.join(',')
-  if (nextKey === searchRecoKey) return
-  searchRecoKey = nextKey
-
-  const requestId = ++searchRecoRequestId
-  searchRecommendationsLoading.value = true
-  try {
-    const response = await $fetch<{ items?: Array<{ product: Product }> }>('/api/reco-search-results', {
-      method: 'POST',
-      body: { itemIds }
-    })
-    if (requestId !== searchRecoRequestId) return
-    const items = Array.isArray(response?.items) ? response.items : []
-    const normalized = items
-      .map((item) => item.product)
-      .filter(Boolean)
-      .map((product) => ({
-        id: String(product.id),
-        name: product.name,
-        image: product.image || FALLBACK_IMAGE,
-        link: product.link || `/products/${product.id}`,
-        beforePrice: normalizePrice(product.price_before_discount ?? null),
-        price: typeof product.price === 'number' ? product.price : null,
-        discountPercentage: normalizeDiscountPercentage(product.discountPercentage ?? null),
-        sku: product.sku ? String(product.sku) : null,
-        sizes: Array.isArray(product.sizes) ? product.sizes : [],
-        recoSource: product.recoSource ?? null,
-        brand: product.brand?.trim() || null,
-        tag: product.tag?.trim() || 'Recommended',
-        categories: Array.isArray(product.categoryIds) ? product.categoryIds : []
-      } satisfies SearchHit))
-    searchRecommendations.value = normalized
-  } catch (error) {
-    console.error('Failed to load search recommendations', error)
-    if (requestId === searchRecoRequestId) {
-      searchRecommendations.value = []
-    }
-  } finally {
-    if (requestId === searchRecoRequestId) {
-      searchRecommendationsLoading.value = false
-    }
-  }
-}
 
 const isAddingToCart = ref<Record<string, boolean>>({})
 
@@ -957,11 +892,6 @@ const performSearch = async (query: string, options: { page?: number; append?: b
       searchResults.value = [...searchResults.value, ...normalizedHits]
     } else {
       searchResults.value = normalizedHits
-    }
-
-    if (!shouldAppend) {
-      const ids = normalizedHits.map((hit) => hit.id).filter(Boolean)
-      void fetchSearchRecommendations(ids)
     }
     currentPage.value = Number.isFinite(data.page) ? Number(data.page) : requestedPage
     totalPages.value = Number.isFinite(data.totalPages) ? Number(data.totalPages) : 0

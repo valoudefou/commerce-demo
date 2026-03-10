@@ -561,6 +561,7 @@ type ValentinesResponse = {
 type SearchHit = {
   id: string | number
   name?: string
+  title?: string
   img_link?: string
   link?: string
   beforePrice?: number | string | null
@@ -570,6 +571,7 @@ type SearchHit = {
   discountPercentage?: number | string | null
   discount_percentage?: number | string | null
   discount_percent?: number | string | null
+  discountpercentage?: number | string | null
   rating?: number | string | null
   sku?: string | number | null
   size?: string[] | string | number | null
@@ -629,7 +631,7 @@ const normalizeSearchRating = (value: SearchHit['rating']) => {
 
 const normalizeSearchProduct = (hit: SearchHit, index: number): Product => {
   const id = hit.id ?? `search-${index}`
-  const name = hit.name?.trim() || `Product ${index + 1}`
+  const name = hit.name?.trim() || hit.title?.trim() || `Product ${index + 1}`
   const sku = typeof hit.sku === 'string' || typeof hit.sku === 'number' ? String(hit.sku).trim() : ''
   const beforePrice =
     normalizeOptionalSearchNumber(hit.beforePrice)
@@ -645,6 +647,7 @@ const normalizeSearchProduct = (hit: SearchHit, index: number): Product => {
     normalizeOptionalSearchNumber(hit.discountPercentage)
     ?? normalizeOptionalSearchNumber(hit.discount_percentage)
     ?? normalizeOptionalSearchNumber(hit.discount_percent)
+    ?? normalizeOptionalSearchNumber(hit.discountpercentage)
   const normalizeSizes = (value: unknown): string[] => {
     if (value === null || value === undefined) return []
     if (Array.isArray(value)) return value.flatMap((entry) => normalizeSizes(entry))

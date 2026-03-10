@@ -33,6 +33,69 @@ const appendListFilter = (url: URL, field: string, values: string[]) => {
   }
 }
 
+const normalizeSearchText = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gi, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+
+const tokenizeQuery = (value: string) => {
+  const normalized = normalizeSearchText(value)
+  if (!normalized) return []
+  return normalized.split(' ').filter((token) => token.length >= 2)
+}
+
+const extractVendorFromHit = (hit: Record<string, unknown>): string => {
+  const candidates: unknown[] = [
+    hit.vendor,
+    hit.vendorId,
+    hit.vendor_id,
+    hit.vendorID,
+    hit.vendorid
+  ]
+  for (const entry of candidates) {
+    if (typeof entry === 'string') {
+      const trimmed = entry.trim()
+      if (trimmed) return trimmed
+    }
+    if (typeof entry === 'number' && Number.isFinite(entry)) {
+      return String(entry)
+    }
+  }
+  return ''
+}
+
+const hitMatchesQuery = (hit: Record<string, unknown>, query: string) => {
+  const tokens = tokenizeQuery(query)
+  if (tokens.length === 0) return true
+
+  const fields: unknown[] = [hit.title, hit.name, hit.brand, hit.tag, hit.tags, hit.sku, hit.id, hit.category_id]
+  if (Array.isArray(hit.categories_ids)) {
+    fields.push(...hit.categories_ids)
+  }
+
+  const haystack = normalizeSearchText(
+    fields
+      .flatMap((field) => {
+        if (field === null || field === undefined) return []
+        if (typeof field === 'string' || typeof field === 'number' || typeof field === 'boolean') return [String(field)]
+        return []
+      })
+      .join(' ')
+  )
+  if (!haystack) return false
+
+  const matchCount = tokens.reduce((count, token) => (haystack.includes(token) ? count + 1 : count), 0)
+  const required =
+    tokens.length <= 2
+      ? tokens.length
+      : tokens.length === 3
+        ? 2
+        : Math.min(tokens.length, Math.max(2, Math.ceil(tokens.length * 0.67)))
+  return matchCount >= required
+}
+
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const wildcard = query.wildcard === 'true'
@@ -142,15 +205,18 @@ export default defineEventHandler(async (event) => {
       payload.hits = payload.hits.filter((hit: unknown) => {
         if (!hit || typeof hit !== 'object') return false
         const record = hit as Record<string, unknown>
-        const vendorValue =
-          typeof record.vendor === 'string'
-            ? record.vendor
-            : typeof record.vendorId === 'string'
-              ? record.vendorId
-              : ''
+        const vendorValue = extractVendorFromHit(record)
         return vendorValue.trim().toLowerCase() === normalizedVendorLower
       })
     }
+
+    if (text !== '*' && Array.isArray(payload?.hits)) {
+      payload.hits = payload.hits.filter((hit: unknown) => {
+        if (!hit || typeof hit !== 'object') return false
+        return hitMatchesQuery(hit as Record<string, unknown>, textInput)
+      })
+    }
+
     const hitCount = Array.isArray(payload?.hits) ? payload.hits.length : 0
     console.log('[Search] AB Tasty search response', {
       endpoint: upstreamUrl,
