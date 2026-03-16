@@ -1396,7 +1396,7 @@ const Body = defineComponent({
 });
 const layouts = {
   blank: defineAsyncComponent(() => import('./blank-Ie1nO5q-.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-D8q1psy0.mjs').then((m) => m.default || m))
+  default: defineAsyncComponent(() => import('./default-BeSo9yvF.mjs').then((m) => m.default || m))
 };
 const LayoutLoader = defineComponent({
   name: "LayoutLoader",

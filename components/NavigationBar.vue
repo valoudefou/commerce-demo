@@ -471,17 +471,14 @@
                       class="h-px w-full"
                       aria-hidden="true"
                     />
-                    <p v-if="canLoadMore" class="text-xs text-slate-500">
-                      <span v-if="isLoadingMore">Loading more...</span>
-                      <span v-else>Scroll to load more</span>
-                    </p>
-                    <p class="text-xs text-slate-500">
-                      Showing {{ searchResults.length }} of {{ totalHits || searchResults.length }} results
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+	                    <p v-if="canLoadMore" class="text-xs text-slate-500">
+	                      <span v-if="isLoadingMore">Loading more...</span>
+	                      <span v-else>Scroll to load more</span>
+	                    </p>
+	                  </div>
+	                </div>
+	              </div>
+	            </div>
             <div v-else>
               <div
                 class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
