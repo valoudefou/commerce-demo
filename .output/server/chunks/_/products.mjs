@@ -1,4 +1,4 @@
-import { u as useRuntimeConfig } from '../nitro/nitro.mjs';
+globalThis.__timing__.logStart('Load chunks/_/products');import { u as useRuntimeConfig } from '../nitro/nitro.mjs';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { f as fetchUpstreamJson, g as getSelectedVendor } from './vendors.mjs';
@@ -589,5 +589,5 @@ const findProductsByBrand = async (brand, event) => {
   });
 };
 
-export { findProductBySlug as a, findProductsByBrand as b, fetchProductBrands as c, fetchProducts as d, findProductById as f, normalizeRemoteProduct as n };
+export { findProductBySlug as a, findProductsByBrand as b, fetchProductBrands as c, fetchProducts as d, findProductById as f, normalizeRemoteProduct as n };;globalThis.__timing__.logEnd('Load chunks/_/products');
 //# sourceMappingURL=products.mjs.map

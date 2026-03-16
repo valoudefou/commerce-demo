@@ -1,4 +1,4 @@
-import { d as defineEventHandler } from '../../nitro/nitro.mjs';
+globalThis.__timing__.logStart('Load chunks/routes/api/index.get');import { d as defineEventHandler } from '../../nitro/nitro.mjs';
 import { d as fetchProducts } from '../../_/products.mjs';
 import 'node:http';
 import 'node:https';
@@ -17,5 +17,5 @@ const index_get = defineEventHandler(async (event) => {
   return await fetchProducts(event);
 });
 
-export { index_get as default };
+export { index_get as default };;globalThis.__timing__.logEnd('Load chunks/routes/api/index.get');
 //# sourceMappingURL=index.get.mjs.map
