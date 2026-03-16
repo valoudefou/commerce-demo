@@ -465,16 +465,16 @@
                     </article>
                   </div>
                   <div class="mt-6 flex flex-col items-center gap-3">
-                    <button
+                    <div
                       v-if="canLoadMore"
-                      type="button"
-                      class="inline-flex items-center justify-center rounded-full border border-slate-200 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
-                      :disabled="isLoadingMore || isSearching"
-                      @click="loadMoreResults"
-                    >
+                      ref="infiniteScrollSentinelRef"
+                      class="h-px w-full"
+                      aria-hidden="true"
+                    />
+                    <p v-if="canLoadMore" class="text-xs text-slate-500">
                       <span v-if="isLoadingMore">Loading more...</span>
-                      <span v-else>Load more results</span>
-                    </button>
+                      <span v-else>Scroll to load more</span>
+                    </p>
                     <p class="text-xs text-slate-500">
                       Showing {{ searchResults.length }} of {{ totalHits || searchResults.length }} results
                     </p>
@@ -652,6 +652,17 @@ const autocompleteSuggestions = ref<string[]>([])
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalHits = ref(0)
+const infiniteScrollSentinelRef = ref<HTMLElement | null>(null)
+const infiniteScrollLastPageRequested = ref(-1)
+
+let infiniteScrollObserver: IntersectionObserver | null = null
+
+const disconnectInfiniteScrollObserver = () => {
+  if (infiniteScrollObserver) {
+    infiniteScrollObserver.disconnect()
+    infiniteScrollObserver = null
+  }
+}
 
 const hasMinimumQuery = computed(() => searchQuery.value.trim().length >= 2)
 const isDesktop = computed(() => viewportWidth.value >= 1024)
@@ -814,7 +825,12 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     currentPage.value = 0
     totalPages.value = 0
     totalHits.value = 0
+    infiniteScrollLastPageRequested.value = -1
     return
+  }
+
+  if (!shouldAppend) {
+    infiniteScrollLastPageRequested.value = -1
   }
 
   if (shouldAppend) {
@@ -976,6 +992,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     currentPage.value = 0
     totalPages.value = 0
     totalHits.value = 0
+    infiniteScrollLastPageRequested.value = -1
     categoryOptions.value = []
     sizeOptions.value = []
   } finally {
@@ -1033,7 +1050,10 @@ watch(isOverlayOpen, (isOpen) => {
   nextTick(() => {
     if (isOpen) {
       searchInputRef.value?.focus()
+      ensureInfiniteScrollObserver()
+      return
     }
+    disconnectInfiniteScrollObserver()
   })
 })
 
@@ -1125,6 +1145,7 @@ const clearSearch = () => {
   currentPage.value = 0
   totalPages.value = 0
   totalHits.value = 0
+  infiniteScrollLastPageRequested.value = -1
   nextTick(() => searchInputRef.value?.focus())
 }
 
@@ -1147,6 +1168,7 @@ const closeOverlay = () => {
   currentPage.value = 0
   totalPages.value = 0
   totalHits.value = 0
+  infiniteScrollLastPageRequested.value = -1
 }
 
 const toggleBrandFilter = (brand: string) => {
@@ -1245,8 +1267,50 @@ const loadMoreResults = () => {
     return
   }
   const nextPage = currentPage.value + 1
+  if (nextPage <= infiniteScrollLastPageRequested.value) {
+    return
+  }
+  infiniteScrollLastPageRequested.value = nextPage
   void performSearch(searchQuery.value, { page: nextPage, append: true })
 }
+
+const ensureInfiniteScrollObserver = () => {
+  if (!isOverlayOpen.value) return
+  if (typeof IntersectionObserver === 'undefined') return
+
+  const root = overlaySectionRef.value
+  const sentinel = infiniteScrollSentinelRef.value
+  if (!root || !sentinel) return
+
+  disconnectInfiniteScrollObserver()
+
+  infiniteScrollObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0]
+      if (!entry?.isIntersecting) return
+      loadMoreResults()
+    },
+    {
+      root,
+      rootMargin: '300px 0px',
+      threshold: 0.01
+    }
+  )
+
+  infiniteScrollObserver.observe(sentinel)
+}
+
+watch(
+  [isOverlayOpen, canLoadMore, overlaySectionRef, infiniteScrollSentinelRef],
+  ([isOpen, shouldLoad]) => {
+    if (!isOpen || !shouldLoad) {
+      disconnectInfiniteScrollObserver()
+      return
+    }
+    nextTick(() => ensureInfiniteScrollObserver())
+  },
+  { flush: 'post' }
+)
 
 const handleMinPriceInput = (event: Event) => {
   const value = Number((event.target as HTMLInputElement).value)
@@ -1373,6 +1437,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateOverlayOffset)
   window.removeEventListener('resize', handleResize)
   window.removeEventListener('keydown', handleGlobalKeydown)
+  disconnectInfiniteScrollObserver()
 
   if (debounceTimeout) {
     clearTimeout(debounceTimeout)

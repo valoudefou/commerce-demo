@@ -1,5 +1,5 @@
-import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};import { hasInjectionContext, inject, toRef, isRef, getCurrentInstance, defineComponent, defineAsyncComponent, h, computed, unref, shallowRef, provide, shallowReactive, ref, Suspense, Fragment, useSSRContext, createApp, reactive, createVNode, resolveDynamicComponent, mergeProps, withCtx, Transition, createBlock, createCommentVNode, openBlock, onErrorCaptured, onServerPrefetch, effectScope, isReadonly, isShallow, isReactive, toRaw, nextTick, getCurrentScope } from 'vue';
-import { c as createError$1, w as hasProtocol, x as isScriptProtocol, y as joinURL, z as withQuery, A as sanitizeStatusCode, B as getContext, $ as $fetch, C as createHooks, D as executeAsync, E as toRouteMatcher, F as createRouter$1, G as defu, H as destr, I as klona, m as getRequestHeader, J as isEqual, b as setCookie, a as getCookie, K as deleteCookie } from '../nitro/nitro.mjs';
+import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};globalThis.__timing__.logStart('Load chunks/build/server');import { hasInjectionContext, inject, toRef, isRef, getCurrentInstance, defineComponent, defineAsyncComponent, h, computed, unref, shallowRef, provide, shallowReactive, ref, Suspense, Fragment, useSSRContext, createApp, reactive, createVNode, resolveDynamicComponent, mergeProps, withCtx, Transition, createBlock, createCommentVNode, openBlock, onErrorCaptured, onServerPrefetch, effectScope, isReadonly, isShallow, isReactive, toRaw, nextTick, getCurrentScope } from 'vue';
+import { c as createError$1, w as hasProtocol, x as isScriptProtocol, y as joinURL, z as withQuery, A as sanitizeStatusCode, B as getContext, $ as $fetch, C as createHooks, D as executeAsync, E as createDebugger, F as toRouteMatcher, G as createRouter$1, H as defu, I as destr, J as klona, m as getRequestHeader, K as isEqual, b as setCookie, a as getCookie, L as deleteCookie } from '../nitro/nitro.mjs';
 import { u as useHead$1, h as headSymbol, b as baseURL } from '../routes/renderer.mjs';
 import { useRoute as useRoute$1, RouterView, createMemoryHistory, createRouter, START_LOCATION } from 'vue-router';
 import { ssrRenderList, ssrRenderVNode, ssrInterpolate, ssrRenderComponent, ssrRenderSuspense } from 'vue/server-renderer';
@@ -473,7 +473,7 @@ const _routes = [
   {
     name: "valentines-day",
     path: "/valentines-day",
-    component: () => import('./valentines-day-DBvg4cs-.mjs')
+    component: () => import('./valentines-day-Bx2AhomW.mjs')
   },
   {
     name: "categories",
@@ -525,7 +525,7 @@ const _routes = [
   {
     name: "v-companyId-valentines-day",
     path: "/v/:companyId()/valentines-day",
-    component: () => import('./valentines-day-BFDM1iwg.mjs')
+    component: () => import('./valentines-day-CoFPYyhR.mjs')
   },
   {
     name: "v-companyId-companyId-cart",
@@ -577,7 +577,7 @@ const _routes = [
   {
     name: "v-companyId-companyId-valentines-day",
     path: "/v/companyId/:companyId()/valentines-day",
-    component: () => import('./valentines-day-DuagaPgv.mjs')
+    component: () => import('./valentines-day-BZhHttSy.mjs')
   },
   {
     name: "v-companyId-order-confirmation-publicId",
@@ -1076,6 +1076,13 @@ const plugin = /* @__PURE__ */ defineNuxtPlugin({
     return { provide: { router } };
   }
 });
+const debug_hooks_hyXe6laRLyyi6S6XoqeItfe9HTFGNswlS09LT9GQbmQ = /* @__PURE__ */ defineNuxtPlugin({
+  name: "nuxt:debug:hooks",
+  enforce: "pre",
+  setup(nuxtApp) {
+    createDebugger(nuxtApp.hooks, { tag: "nuxt-app" });
+  }
+});
 function definePayloadReducer(name, reduce) {
   {
     useNuxtApp().ssrContext._payloadReducers[name] = reduce;
@@ -1104,6 +1111,7 @@ const components_plugin_z4hgvsiddfKkfXTP6M8M4zG5Cb7sGnDhcryKVM45Di4 = /* @__PURE
 const plugins = [
   unhead_k2P3m_ZDyjlr2mMYnoDPwavjsDN8hBlk9cFai0bbopU,
   plugin,
+  debug_hooks_hyXe6laRLyyi6S6XoqeItfe9HTFGNswlS09LT9GQbmQ,
   revive_payload_server_MVtmlZaQpj6ApFmshWfUWl5PehCebzaBf2NuRMiIbms,
   components_plugin_z4hgvsiddfKkfXTP6M8M4zG5Cb7sGnDhcryKVM45Di4
 ];
@@ -1388,7 +1396,7 @@ const Body = defineComponent({
 });
 const layouts = {
   blank: defineAsyncComponent(() => import('./blank-Ie1nO5q-.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-UaO5GWux.mjs').then((m) => m.default || m))
+  default: defineAsyncComponent(() => import('./default-D8q1psy0.mjs').then((m) => m.default || m))
 };
 const LayoutLoader = defineComponent({
   name: "LayoutLoader",
@@ -1932,5 +1940,5 @@ let entry;
 }
 const entry$1 = (ssrContext) => entry(ssrContext);
 
-export { _export_sfc as _, useRoute as a, useRuntimeConfig as b, useRouter as c, useNuxtApp as d, entry$1 as default, nuxtLinkDefaults as e, useState as f, useNotifications as g, hashMode as h, asyncDataDefaults as i, createError as j, fetchDefaults as k, useRequestFetch as l, navigateTo as n, resolveRouteObject as r, useHead as u };
+export { _export_sfc as _, useRoute as a, useRuntimeConfig as b, useRouter as c, useNuxtApp as d, entry$1 as default, nuxtLinkDefaults as e, useState as f, useNotifications as g, hashMode as h, asyncDataDefaults as i, createError as j, fetchDefaults as k, useRequestFetch as l, navigateTo as n, resolveRouteObject as r, useHead as u };;globalThis.__timing__.logEnd('Load chunks/build/server');
 //# sourceMappingURL=server.mjs.map
