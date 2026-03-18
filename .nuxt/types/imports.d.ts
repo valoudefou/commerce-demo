@@ -2,6 +2,10 @@
 export {}
 declare global {
   const DEFAULT_VENDOR_CLIENT: typeof import('../../utils/vendorsClient').DEFAULT_VENDOR_CLIENT
+  const SITE_CURRENCY_COOKIE: typeof import('../../composables/useSiteCurrency').SITE_CURRENCY_COOKIE
+  const SITE_CURRENCY_STORAGE: typeof import('../../composables/useSiteCurrency').SITE_CURRENCY_STORAGE
+  const SITE_DEFAULT_CURRENCY: typeof import('../../composables/useSiteCurrency').SITE_DEFAULT_CURRENCY
+  const SITE_SUPPORTED_CURRENCIES: typeof import('../../composables/useSiteCurrency').SITE_SUPPORTED_CURRENCIES
   const VENDOR_STORAGE: typeof import('../../utils/vendorsClient').VENDOR_STORAGE
   const abortNavigation: typeof import('../../node_modules/nuxt/dist/app/composables/router').abortNavigation
   const addRouteMiddleware: typeof import('../../node_modules/nuxt/dist/app/composables/router').addRouteMiddleware
@@ -179,6 +183,7 @@ declare global {
   const useServerHeadSafe: typeof import('../../node_modules/nuxt/dist/app/composables/head').useServerHeadSafe
   const useServerSeoMeta: typeof import('../../node_modules/nuxt/dist/app/composables/head').useServerSeoMeta
   const useShadowRoot: typeof import('../../node_modules/vue').useShadowRoot
+  const useSiteCurrency: typeof import('../../composables/useSiteCurrency').useSiteCurrency
   const useSlots: typeof import('../../node_modules/vue').useSlots
   const useState: typeof import('../../node_modules/nuxt/dist/app/composables/state').useState
   const useTemplateRef: typeof import('../../node_modules/vue').useTemplateRef
@@ -213,6 +218,10 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface ComponentCustomProperties {
     readonly DEFAULT_VENDOR_CLIENT: UnwrapRef<typeof import('../../utils/vendorsClient')['DEFAULT_VENDOR_CLIENT']>
+    readonly SITE_CURRENCY_COOKIE: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_CURRENCY_COOKIE']>
+    readonly SITE_CURRENCY_STORAGE: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_CURRENCY_STORAGE']>
+    readonly SITE_DEFAULT_CURRENCY: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_DEFAULT_CURRENCY']>
+    readonly SITE_SUPPORTED_CURRENCIES: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_SUPPORTED_CURRENCIES']>
     readonly VENDOR_STORAGE: UnwrapRef<typeof import('../../utils/vendorsClient')['VENDOR_STORAGE']>
     readonly abortNavigation: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/router')['abortNavigation']>
     readonly addRouteMiddleware: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/router')['addRouteMiddleware']>
@@ -390,6 +399,7 @@ declare module 'vue' {
     readonly useServerHeadSafe: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/head')['useServerHeadSafe']>
     readonly useServerSeoMeta: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/head')['useServerSeoMeta']>
     readonly useShadowRoot: UnwrapRef<typeof import('../../node_modules/vue')['useShadowRoot']>
+    readonly useSiteCurrency: UnwrapRef<typeof import('../../composables/useSiteCurrency')['useSiteCurrency']>
     readonly useSlots: UnwrapRef<typeof import('../../node_modules/vue')['useSlots']>
     readonly useState: UnwrapRef<typeof import('../../node_modules/nuxt/dist/app/composables/state')['useState']>
     readonly useTemplateRef: UnwrapRef<typeof import('../../node_modules/vue')['useTemplateRef']>

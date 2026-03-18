@@ -13,19 +13,38 @@
         </p>
 
         <div class="mx-auto mt-10 w-full max-w-2xl text-left">
-          <label class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
-            Vendor
-          </label>
-          <form class="mt-3" @submit.prevent="onVendorSubmit">
-            <input
-              v-model.trim="vendorQuery"
-              type="text"
-              placeholder="Company name"
-              autocomplete="off"
-              class="w-full rounded-2xl border border-slate-200 bg-white px-6 py-5 text-lg font-medium text-slate-800 shadow-sm outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
-              :disabled="Boolean(pendingVendorId)"
-              @input="onVendorInput"
-            />
+          <form class="mt-3 space-y-6" @submit.prevent="onVendorSubmit">
+            <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr),140px] sm:items-end">
+              <div>
+                <label class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">
+                  Vendor
+                </label>
+                <input
+                  v-model.trim="vendorQuery"
+                  type="text"
+                  placeholder="Company name"
+                  autocomplete="off"
+                  class="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-6 py-5 text-lg font-medium text-slate-800 shadow-sm outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+                  :disabled="Boolean(pendingVendorId)"
+                  @input="onVendorInput"
+                />
+              </div>
+              <div>
+                <label for="trial-currency" class="sr-only">
+                  Currency
+                </label>
+                <select
+                  id="trial-currency"
+                  v-model="selectedCurrency"
+                  class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-5 text-lg font-medium text-slate-800 shadow-sm outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+                  :disabled="Boolean(pendingVendorId)"
+                >
+                  <option v-for="currency in availableCurrencies" :key="currency" :value="currency">
+                    {{ currency }}
+                  </option>
+                </select>
+              </div>
+            </div>
             <div class="mt-4 flex justify-center">
               <button
                 type="submit"
@@ -51,6 +70,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import { SITE_CURRENCY_STORAGE, useSiteCurrency } from '@/composables/useSiteCurrency'
 import { getSelectedVendorClient, VENDOR_STORAGE } from '@/utils/vendorsClient'
 
 definePageMeta({
@@ -78,6 +98,7 @@ const selectedVendorId = ref<string>('')
 const pendingVendorId = ref<string>('')
 const vendorQuery = ref<string>('')
 const vendorError = ref<string>('')
+const { availableCurrencies, selectedCurrency, setCurrency } = useSiteCurrency()
 
 const vendorNameById = computed<Record<string, string>>(() => {
   return vendors.value.reduce<Record<string, string>>((acc, vendor) => {
@@ -225,17 +246,20 @@ const selectVendor = async (vendorId: string) => {
   vendorError.value = ''
 
   try {
-    const response = await $fetch<{ ok: boolean; vendor: string }>('/api/trial/select', {
+    const response = await $fetch<{ ok: boolean; vendor: string; currency: string }>('/api/trial/select', {
       method: 'POST',
-      body: { vendor: vendorId }
+      body: { vendor: vendorId, currency: selectedCurrency.value }
     })
 
     if (response?.ok) {
       const selectedId = response.vendor || vendorId
+      const nextCurrency = response.currency || selectedCurrency.value
       if (import.meta.client) {
         localStorage.setItem(VENDOR_STORAGE, selectedId)
+        localStorage.setItem(SITE_CURRENCY_STORAGE, nextCurrency)
       }
       selectedVendorId.value = selectedId
+      setCurrency(nextCurrency)
       vendorQuery.value = vendorNameById.value[selectedId] || selectedId
       await navigateTo(`/v/${encodeURIComponent(selectedId)}/categories`)
     }

@@ -1,5 +1,5 @@
-import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};globalThis.__timing__.logStart('Load chunks/build/server');import { hasInjectionContext, inject, toRef, isRef, getCurrentInstance, defineComponent, defineAsyncComponent, h, computed, unref, shallowRef, provide, shallowReactive, ref, Suspense, Fragment, useSSRContext, createApp, reactive, createVNode, resolveDynamicComponent, mergeProps, withCtx, Transition, createBlock, createCommentVNode, openBlock, onErrorCaptured, onServerPrefetch, effectScope, isReadonly, isShallow, isReactive, toRaw, nextTick, getCurrentScope } from 'vue';
-import { c as createError$1, w as hasProtocol, x as isScriptProtocol, y as joinURL, z as withQuery, A as sanitizeStatusCode, B as getContext, $ as $fetch, C as createHooks, D as executeAsync, E as createDebugger, F as toRouteMatcher, G as createRouter$1, H as defu, I as destr, J as klona, m as getRequestHeader, K as isEqual, b as setCookie, a as getCookie, L as deleteCookie } from '../nitro/nitro.mjs';
+import process from 'node:process';globalThis._importMeta_=globalThis._importMeta_||{url:"file:///_entry.js",env:process.env};globalThis.__timing__.logStart('Load chunks/build/server');import { hasInjectionContext, inject, toRef, isRef, ref, getCurrentInstance, defineComponent, defineAsyncComponent, h, computed, unref, shallowRef, provide, shallowReactive, Suspense, Fragment, useSSRContext, createApp, reactive, createVNode, resolveDynamicComponent, mergeProps, withCtx, Transition, createBlock, createCommentVNode, openBlock, onErrorCaptured, onServerPrefetch, effectScope, isReadonly, isShallow, isReactive, toRaw, nextTick, getCurrentScope } from 'vue';
+import { w as destr, x as klona, c as createError$1, y as hasProtocol, z as isScriptProtocol, A as joinURL, B as withQuery, m as getRequestHeader, C as isEqual, D as sanitizeStatusCode, E as getContext, b as setCookie, a as getCookie, F as deleteCookie, $ as $fetch, G as createHooks, H as executeAsync, I as createDebugger, J as toRouteMatcher, K as createRouter$1, L as defu } from '../nitro/nitro.mjs';
 import { u as useHead$1, h as headSymbol, b as baseURL } from '../routes/renderer.mjs';
 import { useRoute as useRoute$1, RouterView, createMemoryHistory, createRouter, START_LOCATION } from 'vue-router';
 import { ssrRenderList, ssrRenderVNode, ssrInterpolate, ssrRenderComponent, ssrRenderSuspense } from 'vue/server-renderer';
@@ -440,18 +440,18 @@ const _routes = [
   {
     name: "cart",
     path: "/cart",
-    component: () => import('./cart-DPq23FSm.mjs')
+    component: () => import('./cart-CDOtdImX.mjs')
   },
   {
     name: "trial",
     path: "/trial",
     meta: __nuxt_page_meta || {},
-    component: () => import('./trial-D0pshcCs.mjs')
+    component: () => import('./trial-BkFCgXmU.mjs')
   },
   {
     name: "checkout",
     path: "/checkout",
-    component: () => import('./checkout-DTgZyti0.mjs'),
+    component: () => import('./checkout-B2NNKR1R.mjs'),
     children: [
       {
         name: "checkout-restore-checkoutId",
@@ -463,42 +463,42 @@ const _routes = [
   {
     name: "brand",
     path: "/:brand?",
-    component: () => import('./_brand_-CYon3aYq.mjs')
+    component: () => import('./_brand_-C5Yqn7nk.mjs')
   },
   {
     name: "products-id",
     path: "/products/:id()",
-    component: () => import('./_id_-DhcnXo7L.mjs')
+    component: () => import('./_id_-UhhKAKr7.mjs')
   },
   {
     name: "valentines-day",
     path: "/valentines-day",
-    component: () => import('./valentines-day-Bx2AhomW.mjs')
+    component: () => import('./valentines-day-C4O7FtBa.mjs')
   },
   {
     name: "categories",
     path: "/categories",
-    component: () => import('./index-D8nOOPyb.mjs')
+    component: () => import('./index-DIC08AMn.mjs')
   },
   {
     name: "orders-orderId",
     path: "/orders/:orderId()",
-    component: () => import('./_orderId_-CbBBZuF9.mjs')
+    component: () => import('./_orderId_-D5fz9ez4.mjs')
   },
   {
     name: "v-companyId-cart",
     path: "/v/:companyId()/cart",
-    component: () => import('./cart-2_MbRz-_.mjs')
+    component: () => import('./cart-C_pFVDWT.mjs')
   },
   {
     name: "v-companyId",
     path: "/v/:companyId()",
-    component: () => import('./index-ifv3_iis.mjs')
+    component: () => import('./index-D0D3LB0Y.mjs')
   },
   {
     name: "v-companyId-checkout",
     path: "/v/:companyId()/checkout",
-    component: () => import('./checkout-CEBBtJ5C.mjs'),
+    component: () => import('./checkout-DwinzoN4.mjs'),
     children: [
       {
         name: "v-companyId-checkout-restore-checkoutId",
@@ -515,42 +515,42 @@ const _routes = [
   {
     name: "v-companyId-categories",
     path: "/v/:companyId()/categories",
-    component: () => import('./categories-JRkdVoj9.mjs')
+    component: () => import('./categories-BGy78aHO.mjs')
   },
   {
     name: "v-companyId-products-id",
     path: "/v/:companyId()/products/:id()",
-    component: () => import('./_id_-Cjz-nJgN.mjs')
+    component: () => import('./_id_-Cpt0BifT.mjs')
   },
   {
     name: "v-companyId-valentines-day",
     path: "/v/:companyId()/valentines-day",
-    component: () => import('./valentines-day-CoFPYyhR.mjs')
+    component: () => import('./valentines-day-CmnnB79D.mjs')
   },
   {
     name: "v-companyId-companyId-cart",
     path: "/v/companyId/:companyId()/cart",
-    component: () => import('./cart-B95wAM11.mjs')
+    component: () => import('./cart-E4XHtTuQ.mjs')
   },
   {
     name: "order-confirmation-publicId",
     path: "/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-B9seJUr8.mjs')
+    component: () => import('./_publicId_-W1HBU9ff.mjs')
   },
   {
     name: "v-companyId-companyId",
     path: "/v/companyId/:companyId()",
-    component: () => import('./index-CPv0f0zY.mjs')
+    component: () => import('./index-TTK9fv2M.mjs')
   },
   {
     name: "v-companyId-orders-orderId",
     path: "/v/:companyId()/orders/:orderId()",
-    component: () => import('./_orderId_-BUTJQLsO.mjs')
+    component: () => import('./_orderId_-DEzcDZai.mjs')
   },
   {
     name: "v-companyId-companyId-checkout",
     path: "/v/companyId/:companyId()/checkout",
-    component: () => import('./checkout-DYB4B6j-.mjs'),
+    component: () => import('./checkout-B_Z8EigZ.mjs'),
     children: [
       {
         name: "v-companyId-companyId-checkout-restore-checkoutId",
@@ -562,12 +562,12 @@ const _routes = [
   {
     name: "v-companyId-companyId-categories",
     path: "/v/companyId/:companyId()/categories",
-    component: () => import('./categories-Nzhil-dr.mjs')
+    component: () => import('./categories-BOtZTpYZ.mjs')
   },
   {
     name: "v-companyId-companyId-products-id",
     path: "/v/companyId/:companyId()/products/:id()",
-    component: () => import('./_id_-DyiFpCVL.mjs')
+    component: () => import('./_id_-1M8Ewkim.mjs')
   },
   {
     name: "v-companyId-order-confirmation",
@@ -577,12 +577,12 @@ const _routes = [
   {
     name: "v-companyId-companyId-valentines-day",
     path: "/v/companyId/:companyId()/valentines-day",
-    component: () => import('./valentines-day-BZhHttSy.mjs')
+    component: () => import('./valentines-day-BVIPxaCC.mjs')
   },
   {
     name: "v-companyId-order-confirmation-publicId",
     path: "/v/:companyId()/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-MW9lv0Bh.mjs')
+    component: () => import('./_publicId_-BF1tePsx.mjs')
   },
   {
     name: "v-companyId-companyId-order-confirmation",
@@ -592,7 +592,7 @@ const _routes = [
   {
     name: "v-companyId-companyId-order-confirmation-publicId",
     path: "/v/companyId/:companyId()/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-gZDsvFpR.mjs')
+    component: () => import('./_publicId_-CE5vAeae.mjs')
   }
 ];
 const _wrapInTransition = (props, children) => {
@@ -1396,7 +1396,7 @@ const Body = defineComponent({
 });
 const layouts = {
   blank: defineAsyncComponent(() => import('./blank-Ie1nO5q-.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-BeSo9yvF.mjs').then((m) => m.default || m))
+  default: defineAsyncComponent(() => import('./default-DENII351.mjs').then((m) => m.default || m))
 };
 const LayoutLoader = defineComponent({
   name: "LayoutLoader",
@@ -1940,5 +1940,5 @@ let entry;
 }
 const entry$1 = (ssrContext) => entry(ssrContext);
 
-export { _export_sfc as _, useRoute as a, useRuntimeConfig as b, useRouter as c, useNuxtApp as d, entry$1 as default, nuxtLinkDefaults as e, useState as f, useNotifications as g, hashMode as h, asyncDataDefaults as i, createError as j, fetchDefaults as k, useRequestFetch as l, navigateTo as n, resolveRouteObject as r, useHead as u };;globalThis.__timing__.logEnd('Load chunks/build/server');
+export { _export_sfc as _, useRoute as a, useRuntimeConfig as b, useRouter as c, useNuxtApp as d, entry$1 as default, nuxtLinkDefaults as e, useState as f, useNotifications as g, hashMode as h, useCookie as i, asyncDataDefaults as j, createError as k, fetchDefaults as l, useRequestFetch as m, navigateTo as n, resolveRouteObject as r, useHead as u };;globalThis.__timing__.logEnd('Load chunks/build/server');
 //# sourceMappingURL=server.mjs.map

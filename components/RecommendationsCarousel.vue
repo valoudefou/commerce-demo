@@ -417,11 +417,7 @@ const recommendationsLoaded = computed(
 const carouselRef = ref<HTMLDivElement | null>(null)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
-
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD'
-})
+const { formatCurrency } = useSiteCurrency()
 
 const hydratedLogKey = ref<string | null>(null)
 const logRecommendationsEvent = (key: string, count: number) => {
@@ -501,8 +497,6 @@ const dismissItem = (id: string) => {
   }
   void syncCarousel()
 }
-
-const formatCurrency = (value: number) => currencyFormatter.format(value)
 
 const normalizeNumber = (value: unknown): number | null => {
   if (value === null || value === undefined) return null

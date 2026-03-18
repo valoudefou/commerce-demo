@@ -214,7 +214,7 @@
       <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
         <h2 class="text-base font-semibold text-slate-900">Shipping & returns</h2>
         <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-600">
-          <li>Complimentary carbon-neutral shipping on orders over $200.</li>
+          <li>Complimentary carbon-neutral shipping on orders over {{ formatCurrency(200) }}.</li>
           <li>Free returns within 30 days for unused products.</li>
           <li>Lifetime repairs covered through our care program.</li>
         </ul>
@@ -267,6 +267,7 @@ import type { Product } from '@/types/product'
 
 const route = useRoute()
 const cart = useCart()
+const { formatCurrency } = useSiteCurrency()
 const notifications = useNotifications()
 const { findById } = useProducts()
 const { viewedProducts, addViewedProduct } = useViewedProducts()
@@ -525,11 +526,6 @@ const beginApplePay = async () => {
     message: 'Apple Pay requires Safari on a compatible Apple device.'
   })
 }
-
-const formatCurrency = (value: number | null) =>
-  value === null
-    ? ''
-    : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
 
 useHead({ title: computed(() => `${product.value?.name ?? 'Product'} – Commerce Demo`) })
 </script>

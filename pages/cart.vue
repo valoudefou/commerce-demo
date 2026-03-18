@@ -3,7 +3,7 @@
     <section>
       <h1 class="text-3xl font-semibold text-slate-900">Your cart</h1>
       <p class="mt-3 text-sm text-slate-600">
-        Review your selected items before heading to checkout. We offer free shipping on orders over $200.
+        Review your selected items before heading to checkout. We offer free shipping on orders over {{ formatCurrency(200) }}.
       </p>
 
       <div v-if="!items.length" class="mt-12 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -121,6 +121,7 @@ import type { Product } from '@/types/product'
 const config = useRuntimeConfig()
 const route = useRoute()
 const { items, subtotal, updateQuantity, removeItem } = useCart()
+const { formatCurrency } = useSiteCurrency()
 
 const companyIdParam = computed(() => route.params.companyId)
 const companyId = computed(() => {
@@ -197,9 +198,6 @@ const getDiscount = (item: Product): { beforePrice: number; discountPercentage: 
   if (beforePrice <= item.price) return null
   return { beforePrice, discountPercentage }
 }
-
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
 
 useHead({ title: 'Your cart – Commerce Demo' })
 </script>
