@@ -440,18 +440,18 @@ const _routes = [
   {
     name: "cart",
     path: "/cart",
-    component: () => import('./cart-CDOtdImX.mjs')
+    component: () => import('./cart-CS_CHS5f.mjs')
   },
   {
     name: "trial",
     path: "/trial",
     meta: __nuxt_page_meta || {},
-    component: () => import('./trial-BkFCgXmU.mjs')
+    component: () => import('./trial-EqPGpTvM.mjs')
   },
   {
     name: "checkout",
     path: "/checkout",
-    component: () => import('./checkout-B2NNKR1R.mjs'),
+    component: () => import('./checkout-BFjmpAyK.mjs'),
     children: [
       {
         name: "checkout-restore-checkoutId",
@@ -463,42 +463,42 @@ const _routes = [
   {
     name: "brand",
     path: "/:brand?",
-    component: () => import('./_brand_-C5Yqn7nk.mjs')
+    component: () => import('./_brand_-wsqzzn60.mjs')
   },
   {
     name: "products-id",
     path: "/products/:id()",
-    component: () => import('./_id_-UhhKAKr7.mjs')
+    component: () => import('./_id_-BQsTT_KP.mjs')
   },
   {
     name: "valentines-day",
     path: "/valentines-day",
-    component: () => import('./valentines-day-C4O7FtBa.mjs')
+    component: () => import('./valentines-day-CKo_J_dc.mjs')
   },
   {
     name: "categories",
     path: "/categories",
-    component: () => import('./index-DIC08AMn.mjs')
+    component: () => import('./index-Ckl3K4Zs.mjs')
   },
   {
     name: "orders-orderId",
     path: "/orders/:orderId()",
-    component: () => import('./_orderId_-D5fz9ez4.mjs')
+    component: () => import('./_orderId_-DTbtXSml.mjs')
   },
   {
     name: "v-companyId-cart",
     path: "/v/:companyId()/cart",
-    component: () => import('./cart-C_pFVDWT.mjs')
+    component: () => import('./cart-Bu-oDPA3.mjs')
   },
   {
     name: "v-companyId",
     path: "/v/:companyId()",
-    component: () => import('./index-D0D3LB0Y.mjs')
+    component: () => import('./index-Ch_wmklv.mjs')
   },
   {
     name: "v-companyId-checkout",
     path: "/v/:companyId()/checkout",
-    component: () => import('./checkout-DwinzoN4.mjs'),
+    component: () => import('./checkout-DYemGXxz.mjs'),
     children: [
       {
         name: "v-companyId-checkout-restore-checkoutId",
@@ -515,42 +515,42 @@ const _routes = [
   {
     name: "v-companyId-categories",
     path: "/v/:companyId()/categories",
-    component: () => import('./categories-BGy78aHO.mjs')
+    component: () => import('./categories-BZrM2tWF.mjs')
   },
   {
     name: "v-companyId-products-id",
     path: "/v/:companyId()/products/:id()",
-    component: () => import('./_id_-Cpt0BifT.mjs')
+    component: () => import('./_id_-kZXpOyMB.mjs')
   },
   {
     name: "v-companyId-valentines-day",
     path: "/v/:companyId()/valentines-day",
-    component: () => import('./valentines-day-CmnnB79D.mjs')
+    component: () => import('./valentines-day-Cobe7-rK.mjs')
   },
   {
     name: "v-companyId-companyId-cart",
     path: "/v/companyId/:companyId()/cart",
-    component: () => import('./cart-E4XHtTuQ.mjs')
+    component: () => import('./cart-C1HQYgle.mjs')
   },
   {
     name: "order-confirmation-publicId",
     path: "/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-W1HBU9ff.mjs')
+    component: () => import('./_publicId_-C9s1g3Fo.mjs')
   },
   {
     name: "v-companyId-companyId",
     path: "/v/companyId/:companyId()",
-    component: () => import('./index-TTK9fv2M.mjs')
+    component: () => import('./index-CbQA7y22.mjs')
   },
   {
     name: "v-companyId-orders-orderId",
     path: "/v/:companyId()/orders/:orderId()",
-    component: () => import('./_orderId_-DEzcDZai.mjs')
+    component: () => import('./_orderId_-BI_rr-jf.mjs')
   },
   {
     name: "v-companyId-companyId-checkout",
     path: "/v/companyId/:companyId()/checkout",
-    component: () => import('./checkout-B_Z8EigZ.mjs'),
+    component: () => import('./checkout-wHa2rQag.mjs'),
     children: [
       {
         name: "v-companyId-companyId-checkout-restore-checkoutId",
@@ -562,12 +562,12 @@ const _routes = [
   {
     name: "v-companyId-companyId-categories",
     path: "/v/companyId/:companyId()/categories",
-    component: () => import('./categories-BOtZTpYZ.mjs')
+    component: () => import('./categories-B9ju-H8y.mjs')
   },
   {
     name: "v-companyId-companyId-products-id",
     path: "/v/companyId/:companyId()/products/:id()",
-    component: () => import('./_id_-1M8Ewkim.mjs')
+    component: () => import('./_id_-Dq-ZQQTq.mjs')
   },
   {
     name: "v-companyId-order-confirmation",
@@ -577,12 +577,12 @@ const _routes = [
   {
     name: "v-companyId-companyId-valentines-day",
     path: "/v/companyId/:companyId()/valentines-day",
-    component: () => import('./valentines-day-BVIPxaCC.mjs')
+    component: () => import('./valentines-day-Dsl5Axe6.mjs')
   },
   {
     name: "v-companyId-order-confirmation-publicId",
     path: "/v/:companyId()/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-BF1tePsx.mjs')
+    component: () => import('./_publicId_-ZWLFNyKn.mjs')
   },
   {
     name: "v-companyId-companyId-order-confirmation",
@@ -592,7 +592,7 @@ const _routes = [
   {
     name: "v-companyId-companyId-order-confirmation-publicId",
     path: "/v/companyId/:companyId()/order-confirmation/:publicId()",
-    component: () => import('./_publicId_-CE5vAeae.mjs')
+    component: () => import('./_publicId_-CgTwxFvR.mjs')
   }
 ];
 const _wrapInTransition = (props, children) => {
@@ -1396,7 +1396,7 @@ const Body = defineComponent({
 });
 const layouts = {
   blank: defineAsyncComponent(() => import('./blank-Ie1nO5q-.mjs').then((m) => m.default || m)),
-  default: defineAsyncComponent(() => import('./default-DENII351.mjs').then((m) => m.default || m))
+  default: defineAsyncComponent(() => import('./default-8pfKBK2l.mjs').then((m) => m.default || m))
 };
 const LayoutLoader = defineComponent({
   name: "LayoutLoader",

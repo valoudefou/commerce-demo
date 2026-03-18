@@ -3,6 +3,7 @@ export {}
 declare global {
   const DEFAULT_VENDOR_CLIENT: typeof import('../../utils/vendorsClient').DEFAULT_VENDOR_CLIENT
   const SITE_CURRENCY_COOKIE: typeof import('../../composables/useSiteCurrency').SITE_CURRENCY_COOKIE
+  const SITE_CURRENCY_OPTIONS: typeof import('../../composables/useSiteCurrency').SITE_CURRENCY_OPTIONS
   const SITE_CURRENCY_STORAGE: typeof import('../../composables/useSiteCurrency').SITE_CURRENCY_STORAGE
   const SITE_DEFAULT_CURRENCY: typeof import('../../composables/useSiteCurrency').SITE_DEFAULT_CURRENCY
   const SITE_SUPPORTED_CURRENCIES: typeof import('../../composables/useSiteCurrency').SITE_SUPPORTED_CURRENCIES
@@ -219,6 +220,7 @@ declare module 'vue' {
   interface ComponentCustomProperties {
     readonly DEFAULT_VENDOR_CLIENT: UnwrapRef<typeof import('../../utils/vendorsClient')['DEFAULT_VENDOR_CLIENT']>
     readonly SITE_CURRENCY_COOKIE: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_CURRENCY_COOKIE']>
+    readonly SITE_CURRENCY_OPTIONS: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_CURRENCY_OPTIONS']>
     readonly SITE_CURRENCY_STORAGE: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_CURRENCY_STORAGE']>
     readonly SITE_DEFAULT_CURRENCY: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_DEFAULT_CURRENCY']>
     readonly SITE_SUPPORTED_CURRENCIES: UnwrapRef<typeof import('../../composables/useSiteCurrency')['SITE_SUPPORTED_CURRENCIES']>

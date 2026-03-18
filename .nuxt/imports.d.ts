@@ -40,7 +40,7 @@ export { useOrder } from '../composables/useOrder';
 export { useOrderStatusSocket } from '../composables/useOrderStatusSocket';
 export { useProducts } from '../composables/useProducts';
 export { useRecommendations, RecommendationParams } from '../composables/useRecommendations';
-export { SITE_CURRENCY_COOKIE, SITE_CURRENCY_STORAGE, SITE_DEFAULT_CURRENCY, SITE_SUPPORTED_CURRENCIES, useSiteCurrency } from '../composables/useSiteCurrency';
+export { SITE_CURRENCY_COOKIE, SITE_CURRENCY_STORAGE, SITE_DEFAULT_CURRENCY, SITE_SUPPORTED_CURRENCIES, SITE_CURRENCY_OPTIONS, useSiteCurrency } from '../composables/useSiteCurrency';
 export { useUpdateOrderStatus } from '../composables/useUpdateOrderStatus';
 export { useViewedProducts } from '../composables/useViewedProducts';
 export { default as appManifestStub } from '../utils/appManifestStub';

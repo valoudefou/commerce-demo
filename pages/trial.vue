@@ -39,8 +39,12 @@
                   class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-5 text-lg font-medium text-slate-800 shadow-sm outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                   :disabled="Boolean(pendingVendorId)"
                 >
-                  <option v-for="currency in availableCurrencies" :key="currency" :value="currency">
-                    {{ currency }}
+                  <option
+                    v-for="currency in availableCurrencies"
+                    :key="currency.code"
+                    :value="currency.code"
+                  >
+                    {{ currency.code }}
                   </option>
                 </select>
               </div>
