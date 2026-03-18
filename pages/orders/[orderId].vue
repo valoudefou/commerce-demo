@@ -61,6 +61,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const { formatCurrency } = useSiteCurrency()
 const orderId = computed(() => {
   const value = route.params.orderId
   if (Array.isArray(value)) return String(value[0] ?? '')
@@ -145,20 +146,10 @@ const formatTimestamp = (value: string) => {
 const formatTotal = (value: OrderResponse['total']) => {
   if (value === null || value === undefined) return '—'
   if (typeof value === 'string') return value
-  if (typeof value === 'number') {
-    return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
-  }
+  if (typeof value === 'number') return formatCurrency(value)
   const amount = typeof value.amount === 'number' ? value.amount : null
   if (amount === null) return '—'
-  const currency = value.currency
-  if (currency) {
-    try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
-    } catch {
-      // noop
-    }
-  }
-  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)
+  return formatCurrency(amount)
 }
 
 useHead(() => ({

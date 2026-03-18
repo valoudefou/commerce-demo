@@ -784,8 +784,7 @@ const priceBounds = computed(() => {
   }
 })
 
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
+const { formatCurrency } = useSiteCurrency()
 
 const normalizePriceValue = (value: string | number | null) => {
   if (value === '' || value === null) return null

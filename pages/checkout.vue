@@ -167,7 +167,7 @@
                 <p class="font-semibold text-slate-900">{{ option.label }}</p>
                 <p class="text-xs text-slate-500">{{ option.description }}</p>
               </div>
-              <p class="font-semibold text-slate-900">£{{ option.cost.toFixed(2) }}</p>
+              <p class="font-semibold text-slate-900">{{ formatCurrency(option.cost) }}</p>
               <input
                 type="radio"
                 class="sr-only"
@@ -306,6 +306,7 @@ import type { CreateOrderRequest } from '@/types/order'
 import { useCreateOrder } from '@/composables/useCreateOrder'
 
 const { items, subtotal, clear } = useCart()
+const { formatCurrency } = useSiteCurrency()
 const config = useRuntimeConfig()
 const router = useRouter()
 const route = useRoute()
@@ -881,9 +882,6 @@ if (import.meta.client) {
     }
   )
 }
-
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
 
 useHead({ title: 'Checkout – Commerce Demo' })
 

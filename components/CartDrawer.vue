@@ -220,6 +220,7 @@ const requestClose = () => emit('update:open', false)
 
 const route = useRoute()
 const activeVendor = useState<string>('active-vendor', () => '')
+const { formatCurrency } = useSiteCurrency()
 
 const RECO_PLACEMENT_ID = 'd337f1d6-2232-4b0b-9f08-57a00b4024d0'
 
@@ -292,9 +293,6 @@ const decrease = (id: string | number, selectedSize?: string) => {
 const remove = (id: string | number, selectedSize?: string) => removeItem(id, selectedSize)
 
 const addRecommendationToCart = (product: Product) => addItem(product, 1)
-
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
 
 watch(
   () => props.open,

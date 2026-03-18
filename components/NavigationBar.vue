@@ -676,13 +676,8 @@ const priceFillStyle = computed(() => {
   }
 })
 
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 2
-})
-
-const formatPrice = (value: number) => currencyFormatter.format(value)
+const { formatCurrency } = useSiteCurrency()
+const formatPrice = (value: number) => formatCurrency(value)
 const triggerSearchWithFilters = () => {
   if (hasMinimumQuery.value) {
     performSearch(searchQuery.value)

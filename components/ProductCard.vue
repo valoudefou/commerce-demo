@@ -104,6 +104,7 @@ const emit = defineEmits<{
 }>()
 
 const cart = useCart()
+const { formatCurrency } = useSiteCurrency()
 
 const normalizeNumber = (value: unknown): number | null => {
   if (value === null || value === undefined) return null
@@ -130,8 +131,4 @@ const addToCart = () => {
   cart.addItem(props.product)
 }
 
-const formatCurrency = (value: number | null) =>
-  value === null
-    ? ''
-    : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value)
 </script>
