@@ -393,17 +393,115 @@
                   </div>
                   <div
                     v-if="searchResults.length === 0"
-                    class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
+                    class="space-y-6"
                   >
-                    <template v-if="searchQuery.trim().length >= 2">
-                      No products found for "{{ searchQuery.trim() }}".
-                    </template>
-                    <template v-else-if="autocompleteSuggestions.length">
-                      Recent suggestions
-                    </template>
-                    <template v-else>
-                      Start typing to search the catalog.
-                    </template>
+                    <div class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500">
+                      <template v-if="searchQuery.trim().length >= 2">
+                        No products found for "{{ searchQuery.trim() }}".
+                      </template>
+                      <template v-else-if="searchQuery.trim().length < 2 && autocompleteSuggestions.length">
+                        Recent suggestions
+                      </template>
+                      <template v-else-if="searchQuery.trim().length < 2">
+                        Start typing to search the catalog.
+                      </template>
+                      <div
+                        v-if="searchQuery.trim().length >= 2 && isLoadingNoResultsRecommendations"
+                        class="mt-6 text-center text-sm text-slate-500"
+                      >
+                        Loading best sellers...
+                      </div>
+                      <div
+                        v-else-if="searchQuery.trim().length >= 2 && noResultsRecommendations.length"
+                        class="mt-6 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-3"
+                      >
+                        <article
+                          v-for="item in noResultsRecommendations"
+                          :key="item.id"
+                          class="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                        >
+                          <div class="relative overflow-hidden rounded-xl bg-slate-100">
+                            <span
+                              v-if="item.product.tag"
+                              class="absolute left-3 top-3 z-10 max-w-[75%] truncate rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900 shadow-sm ring-1 ring-black/5 backdrop-blur"
+                            >
+                              {{ item.product.tag }}
+                            </span>
+                            <img :src="item.product.image || FALLBACK_IMAGE" :alt="item.product.name" class="h-48 w-full object-cover" />
+                          </div>
+                          <p v-if="item.product.sku" class="mt-3 text-xs font-medium text-slate-500">
+                            <CopyToClipboard
+                              :text="String(item.product.sku)"
+                              title="Copy SKU"
+                              :aria-label="`Copy SKU ${item.product.sku} to clipboard`"
+                              notify
+                              notify-title="Copied"
+                              :notify-message="`SKU ${item.product.sku} copied to clipboard.`"
+                              class="hover:text-slate-700"
+                            >
+                              <span>SKU</span>
+                              <span class="font-mono">{{ item.product.sku }}</span>
+                            </CopyToClipboard>
+                          </p>
+                          <div class="mt-4">
+                            <p class="text-sm font-semibold text-slate-900">
+                              {{ item.product.name }}
+                            </p>
+                            <p v-if="item.product.brand" class="text-xs uppercase tracking-wide text-slate-500">
+                              {{ item.product.brand }}
+                            </p>
+                            <div class="mt-1">
+                              <div
+                                v-if="item.product.price_before_discount !== null
+                                  && item.product.discountPercentage !== null
+                                  && item.product.price > 0
+                                  && Number(item.product.price_before_discount) > item.product.price"
+                                class="flex items-center gap-2"
+                              >
+                                <span class="text-xs font-semibold text-rose-600">
+                                  -{{ Math.round(Number(item.product.discountPercentage ?? 0)) }}%
+                                </span>
+                                <span class="text-xs font-semibold text-slate-400 line-through">
+                                  {{ formatPrice(Number(item.product.price_before_discount)) }}
+                                </span>
+                              </div>
+                              <p class="text-base font-semibold text-primary-600">
+                                {{ formatPrice(item.product.price) }}
+                              </p>
+                            </div>
+                            <p class="mt-2 text-xs font-semibold text-emerald-600">
+                              Handpicked for you by AB Tasty
+                            </p>
+                          </div>
+                          <div class="mt-6 flex flex-row items-center gap-3">
+                            <button
+                              type="button"
+                              class="inline-flex basis-1/3 flex-shrink-0 items-center justify-center rounded-full bg-primary-600 p-2 text-white shadow-sm transition hover:bg-primary-500 disabled:cursor-not-allowed disabled:bg-slate-300"
+                              :disabled="isAddingToCart[item.id] === true"
+                              @click="addNoResultsRecommendationToCart(item)"
+                            >
+                              <ShoppingCartIcon class="h-5 w-5" />
+                              <span class="sr-only">Add to cart</span>
+                            </button>
+                            <a
+                              v-if="item.externalUrl"
+                              :href="item.externalUrl"
+                              class="inline-flex flex-1 items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
+                            >
+                              View detail
+                            </a>
+                            <NuxtLink
+                              v-else
+                              :to="item.detailUrl || `/products/${item.id}`"
+                              class="inline-flex flex-1 items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
+                              @click="closeOverlay"
+                            >
+                              View detail
+                            </NuxtLink>
+                          </div>
+                        </article>
+                      </div>
+                    </div>
                   </div>
                   <div
                     v-else
@@ -599,6 +697,23 @@ interface SearchHit {
   categories: string[]
 }
 
+interface RecommendationResponse {
+  title: string
+  items: Array<{
+    id: string
+    product: Product
+    detailUrl?: string
+    externalUrl?: string
+  }>
+}
+
+interface NoResultsRecommendationItem {
+  id: string
+  product: Product
+  detailUrl: string | null
+  externalUrl: string | null
+}
+
 const SEARCH_ENDPOINT = '/api/abtasty-search'
 const AUTOCOMPLETE_ENDPOINT = 'https://search-api.abtasty.com/autocomplete'
 const AUTOCOMPLETE_CLIENT_ID = '47c5c9b4ee0a19c9859f47734c1e8200'
@@ -676,6 +791,9 @@ const selectedCategories = ref<string[]>([])
 const selectedPriceMin = ref(PRICE_SLIDER_MIN)
 const selectedPriceMax = ref(PRICE_SLIDER_MAX)
 const autocompleteSuggestions = ref<string[]>([])
+const noResultsRecommendations = ref<NoResultsRecommendationItem[]>([])
+const noResultsRecommendationsTitle = ref('Best sellers')
+const isLoadingNoResultsRecommendations = ref(false)
 const currentPage = ref(0)
 const totalPages = ref(0)
 const totalHits = ref(0)
@@ -854,6 +972,8 @@ const isAddingToCart = ref<Record<string, boolean>>({})
 let latestRequestId = 0
 let debounceTimeout: ReturnType<typeof setTimeout> | null = null
 let autocompleteRequestId = 0
+let noResultsRecommendationsRequestId = 0
+let noResultsRecommendationsKey = ''
 let suppressAutocomplete = false
 
 const addSearchResultToCart = async (hit: SearchHit) => {
@@ -867,6 +987,77 @@ const addSearchResultToCart = async (hit: SearchHit) => {
     cart.addItem(product)
   } catch (error) {
     console.error('Failed to add search result to cart', { id }, error)
+  } finally {
+    isAddingToCart.value = { ...isAddingToCart.value, [id]: false }
+  }
+}
+
+const clearNoResultsRecommendations = () => {
+  noResultsRecommendations.value = []
+  noResultsRecommendationsTitle.value = 'Best sellers'
+  isLoadingNoResultsRecommendations.value = false
+  noResultsRecommendationsKey = ''
+}
+
+const fetchNoResultsRecommendations = async () => {
+  const normalizedVendor = activeVendor.value?.trim() || ''
+  const nextKey = JSON.stringify({
+    vendor: normalizedVendor || null,
+    mode: 'homepage'
+  })
+
+  if (nextKey === noResultsRecommendationsKey && noResultsRecommendations.value.length > 0) {
+    return
+  }
+
+  noResultsRecommendationsKey = nextKey
+  const requestId = ++noResultsRecommendationsRequestId
+  isLoadingNoResultsRecommendations.value = true
+
+  try {
+    const payload = await $fetch<RecommendationResponse>('/api/reco', {
+      method: 'POST',
+      body: {
+        filterField: 'homepage',
+        ...(normalizedVendor ? { vendorId: normalizedVendor } : {})
+      }
+    })
+
+    if (requestId !== noResultsRecommendationsRequestId) {
+      return
+    }
+
+    noResultsRecommendationsTitle.value = payload.title?.trim() || 'Best sellers'
+    noResultsRecommendations.value = (payload.items ?? []).slice(0, 6).map((item) => ({
+      id: String(item.id),
+      product: item.product,
+      detailUrl: item.detailUrl?.trim() || item.product.link?.trim() || `/products/${encodeURIComponent(String(item.id))}`,
+      externalUrl: item.externalUrl?.trim() || null
+    }))
+  } catch (error) {
+    if (requestId !== noResultsRecommendationsRequestId) {
+      return
+    }
+    console.error('Failed to load no-results recommendations', error)
+    noResultsRecommendations.value = []
+    noResultsRecommendationsTitle.value = 'Best sellers'
+  } finally {
+    if (requestId === noResultsRecommendationsRequestId) {
+      isLoadingNoResultsRecommendations.value = false
+    }
+  }
+}
+
+const addNoResultsRecommendationToCart = async (item: NoResultsRecommendationItem) => {
+  const id = String(item.id).trim()
+  if (!id) return
+  if (isAddingToCart.value[id]) return
+
+  isAddingToCart.value = { ...isAddingToCart.value, [id]: true }
+  try {
+    cart.addItem(item.product)
+  } catch (error) {
+    console.error('Failed to add recommendation to cart', { id }, error)
   } finally {
     isAddingToCart.value = { ...isAddingToCart.value, [id]: false }
   }
@@ -888,6 +1079,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     totalPages.value = 0
     totalHits.value = 0
     infiniteScrollLastPageRequested.value = -1
+    clearNoResultsRecommendations()
     return
   }
 
@@ -976,6 +1168,11 @@ const performSearch = async (query: string, options: { page?: number; append?: b
       searchResults.value = [...searchResults.value, ...normalizedHits]
     } else {
       searchResults.value = normalizedHits
+      if (normalizedHits.length === 0) {
+        void fetchNoResultsRecommendations()
+      } else {
+        clearNoResultsRecommendations()
+      }
     }
     currentPage.value = Number.isFinite(data.page) ? Number(data.page) : requestedPage
     totalPages.value = Number.isFinite(data.totalPages) ? Number(data.totalPages) : 0
@@ -1065,6 +1262,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     infiniteScrollLastPageRequested.value = -1
     colorOptions.value = []
     categoryOptions.value = []
+    clearNoResultsRecommendations()
   } finally {
     if (requestId === latestRequestId) {
       isSearching.value = false
@@ -1219,6 +1417,7 @@ const clearSearch = () => {
   totalPages.value = 0
   totalHits.value = 0
   infiniteScrollLastPageRequested.value = -1
+  clearNoResultsRecommendations()
   nextTick(() => searchInputRef.value?.focus())
 }
 
@@ -1242,6 +1441,7 @@ const closeOverlay = () => {
   totalPages.value = 0
   totalHits.value = 0
   infiniteScrollLastPageRequested.value = -1
+  clearNoResultsRecommendations()
 }
 
 const toggleMaterialFilter = (material: string) => {
