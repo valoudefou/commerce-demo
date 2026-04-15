@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AB Tasty Search Demo Guide</title>
+  <style>
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      margin: 48px;
+      color: #1f2937;
+      line-height: 1.55;
+    }
+    h1, h2 {
+      color: #0f172a;
+    }
+    h1 {
+      font-size: 24pt;
+      margin: 0 0 8px 0;
+    }
+    h2 {
+      font-size: 16pt;
+      margin: 26px 0 8px 0;
+    }
+    p, li {
+      font-size: 11pt;
+    }
+    ul, ol {
+      padding-left: 22px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 10.5pt;
+    }
+    th {
+      background: #f8fafc;
+    }
+    .muted {
+      color: #64748b;
+    }
+    .callout {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>AB Tasty Product Search</h1>
+  <p class="muted">Demo guide and client-facing overview for <strong>val-commerce-demo-v2</strong></p>
+
+  <h2>Executive Summary</h2>
+  <p>
+    This demo includes a product search experience accessible from the search icon in the site header.
+    When a user clicks the icon, a search panel opens and allows them to quickly find products using AB Tasty Search.
+    The experience is designed to feel fast, intuitive, and easy to refine with filters.
+  </p>
+  <p>
+    For a pre-sales conversation, this is a strong example of how AB Tasty can support product discovery,
+    help users reach relevant items more quickly, and improve the overall shopping journey.
+  </p>
+
+  <h2>What The User Sees</h2>
+  <ul>
+    <li>A search icon in the header that opens a dedicated search overlay.</li>
+    <li>A responsive search box that starts surfacing useful results as the user types.</li>
+    <li>Optional suggestions to help the user complete their query faster.</li>
+    <li>Product results with image, name, price, and key information.</li>
+    <li>Filters for brand, category, size, and price to narrow the result set.</li>
+    <li>Additional results loaded automatically as the user scrolls.</li>
+  </ul>
+
+  <h2>How To Demo It</h2>
+  <ol>
+    <li>Click the search icon in the header.</li>
+    <li>Type a simple product term such as a category, brand, or product name.</li>
+    <li>Show that the interface reacts quickly and starts displaying relevant matches.</li>
+    <li>Use one or two filters, for example brand or price, to demonstrate refinement.</li>
+    <li>Scroll through the results to show that more items can load without leaving the page.</li>
+    <li>Clear the search and repeat with a different query to show flexibility.</li>
+  </ol>
+
+  <div class="callout">
+    <strong>Recommended demo message:</strong>
+    “AB Tasty is powering the search experience here, helping shoppers move from intent to relevant products quickly,
+    while also giving the brand a flexible way to guide discovery.”
+  </div>
+
+  <h2>Business Value</h2>
+  <ul>
+    <li>Improves product discovery by making relevant products easier to find.</li>
+    <li>Reduces friction in the path to purchase.</li>
+    <li>Supports browsing and refinement without forcing the user to navigate away.</li>
+    <li>Creates a smoother, more premium search experience for shoppers.</li>
+    <li>Provides a foundation for more advanced merchandising and optimization conversations.</li>
+  </ul>
+
+  <h2>AB Tasty’s Role In This Demo</h2>
+  <p>
+    AB Tasty powers the search results behind the search overlay.
+    As the user enters a query, the application calls the AB Tasty search service and returns matching products.
+    The same experience also supports autocomplete suggestions and filtered search refinement.
+  </p>
+  <p>
+    In practical terms, this means AB Tasty is helping connect shopper intent to relevant inventory in real time.
+    The demo presents this in a simple way, but the client conversation can extend naturally into personalization,
+    merchandising, experimentation, and optimized product discovery journeys.
+  </p>
+
+  <h2>Key Experience Capabilities</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Capability</th>
+        <th>What It Means In The Demo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Search overlay</td>
+        <td>The user can search without leaving the current page context.</td>
+      </tr>
+      <tr>
+        <td>Autocomplete</td>
+        <td>The interface can suggest likely queries while the user is typing.</td>
+      </tr>
+      <tr>
+        <td>Relevant product results</td>
+        <td>Results are returned from the AB Tasty-powered product index.</td>
+      </tr>
+      <tr>
+        <td>Faceted filtering</td>
+        <td>The user can refine by brand, category, size, and price.</td>
+      </tr>
+      <tr>
+        <td>Progressive loading</td>
+        <td>More results can appear as the user scrolls, keeping the experience fluid.</td>
+      </tr>
+      <tr>
+        <td>Vendor-aware search</td>
+        <td>The app can keep results aligned with the selected vendor context.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Client Talking Points</h2>
+  <ul>
+    <li>This is not just a search bar. It is a guided product discovery experience.</li>
+    <li>AB Tasty can help make search results more relevant and easier to refine.</li>
+    <li>The experience is fast enough to fit naturally into the shopping journey.</li>
+    <li>It can support stronger discovery, better engagement, and potentially better conversion.</li>
+    <li>This kind of experience can be a starting point for future optimization and personalization use cases.</li>
+  </ul>
+
+  <h2>Technical Overview</h2>
+  <p>
+    For technical stakeholders, the search experience is backed by the AB Tasty Search API, but exposed to the frontend through
+    a local proxy endpoint. This keeps the integration controlled inside the application while still using AB Tasty as the search engine.
+  </p>
+
+  <h2>API Flow</h2>
+  <ol>
+    <li>The user clicks the search icon and types in the overlay search field.</li>
+    <li>The frontend waits briefly before searching, to avoid firing a request on every keystroke.</li>
+    <li>The browser calls the local endpoint <strong><code>/api/abtasty-search</code></strong>.</li>
+    <li>The local endpoint builds a request to the AB Tasty Search API.</li>
+    <li>AB Tasty returns matching catalog items.</li>
+    <li>The application normalizes the response and renders the products in the overlay.</li>
+    <li>If more pages exist, the frontend requests additional pages as the user scrolls.</li>
+  </ol>
+
+  <h2>Endpoints Used</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Purpose</th>
+        <th>Endpoint</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Main product search</td>
+        <td><code>/api/abtasty-search</code></td>
+        <td>Local application endpoint used by the frontend.</td>
+      </tr>
+      <tr>
+        <td>AB Tasty upstream search</td>
+        <td><code>https://search-api.abtasty.com/search</code></td>
+        <td>Used by the local endpoint to query the AB Tasty catalog index.</td>
+      </tr>
+      <tr>
+        <td>Autocomplete</td>
+        <td><code>https://search-api.abtasty.com/autocomplete</code></td>
+        <td>Called from the frontend for query suggestions.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Search Request Parameters</h2>
+  <p>
+    The frontend sends search inputs to the local endpoint using standard query parameters.
+    These are then translated into the AB Tasty request format.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Parameter</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>text</code></td>
+        <td>The search term typed by the user.</td>
+      </tr>
+      <tr>
+        <td><code>page</code></td>
+        <td>The page number requested for pagination.</td>
+      </tr>
+      <tr>
+        <td><code>hitsPerPage</code></td>
+        <td>The number of products requested per page. In this demo the default is 24.</td>
+      </tr>
+      <tr>
+        <td><code>brand</code></td>
+        <td>Optional brand filter.</td>
+      </tr>
+      <tr>
+        <td><code>category</code></td>
+        <td>Optional category filter.</td>
+      </tr>
+      <tr>
+        <td><code>size</code></td>
+        <td>Optional size filter.</td>
+      </tr>
+      <tr>
+        <td><code>priceMin</code></td>
+        <td>Optional minimum price filter.</td>
+      </tr>
+      <tr>
+        <td><code>priceMax</code></td>
+        <td>Optional maximum price filter.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>How Filters Are Applied</h2>
+  <p>
+    The local API route converts frontend filters into the format expected by AB Tasty Search.
+    Brand, category, and size are passed as list filters, while price is translated into greater-than and less-than conditions.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Filter</th>
+        <th>AB Tasty Query Format</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Brand</td>
+        <td><code>filters[brand][]=...</code></td>
+      </tr>
+      <tr>
+        <td>Category</td>
+        <td><code>filters[categories_ids][]=...</code></td>
+      </tr>
+      <tr>
+        <td>Size</td>
+        <td><code>filters[size][]=...</code></td>
+      </tr>
+      <tr>
+        <td>Minimum price</td>
+        <td><code>filters[price][0][operator]=&gt;</code> with a value</td>
+      </tr>
+      <tr>
+        <td>Maximum price</td>
+        <td><code>filters[price][1][operator]=&lt;</code> with a value</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Response Handling</h2>
+  <p>
+    Once AB Tasty returns data, the application normalizes each hit into a consistent product shape for the UI.
+    This includes product ID, name, image, link, price, previous price, discount percentage, SKU, sizes, brand, tags, and categories.
+  </p>
+  <p>
+    This normalization layer is useful because it lets the frontend render a stable product card format even if the raw search payload contains mixed field names.
+  </p>
+
+  <h2>Autocomplete Behavior</h2>
+  <p>
+    The demo also supports autocomplete. For shorter queries, the frontend can call the AB Tasty autocomplete endpoint directly
+    and display suggested search terms before the user completes the full query.
+  </p>
+  <p>
+    In this implementation, autocomplete uses the AB Tasty client ID <code>47c5c9b4ee0a19c9859f47734c1e8200</code>
+    and returns up to 6 suggestions.
+  </p>
+
+  <h2>Vendor Filtering And Relevance Controls</h2>
+  <p>
+    On top of AB Tasty search, the application applies additional logic for vendor-aware experiences.
+    If a vendor is selected, the local API filters results to keep only products that belong to that vendor context.
+  </p>
+  <p>
+    The local endpoint also applies an extra relevance pass on returned hits by checking query tokens against searchable fields such as
+    product name, title, brand, tags, SKU, and category information. This helps reduce weaker matches before the results are shown.
+  </p>
+
+  <h2>Fallback Logic</h2>
+  <p>
+    If a vendor is selected and the AB Tasty response comes back empty, the application can fall back to the vendor products API.
+    Those fallback results are normalized into the same response shape, which means the frontend can continue to render results without a separate UI flow.
+  </p>
+
+  <h2>Error Handling</h2>
+  <p>
+    The local API validates the incoming query, checks upstream response status, and verifies that the AB Tasty response is JSON.
+    If the upstream call fails or returns an unexpected payload, the application returns an error response and the UI displays a simple failure message.
+  </p>
+
+  <h2>Why This Matters In A Client Conversation</h2>
+  <ul>
+    <li>The search experience is strong visually, but it is also backed by a structured API flow.</li>
+    <li>AB Tasty provides the search capability, while the application adds business-specific controls such as filters, vendor scoping, and fallback handling.</li>
+    <li>This makes the demo credible for both business and technical audiences.</li>
+    <li>It shows how AB Tasty can fit into a real commerce architecture, not just a surface-level interface.</li>
+  </ul>
+
+  <h2>Suggested Closing</h2>
+  <p>
+    This demo shows how AB Tasty can support a modern commerce search experience that feels fast, guided, and relevant.
+    It is easy to present in a live demo and easy to share afterward as a concrete example of value in product discovery.
+  </p>
+</body>
+</html>

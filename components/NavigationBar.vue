@@ -181,6 +181,17 @@
                 v-if="isDesktop || isFilterPanelOpen"
                 class="sticky top-6 flex flex-col gap-6 self-start rounded-2xl border border-slate-200 bg-white/70 p-4 lg:w-64 lg:border-0 lg:bg-transparent lg:p-0"
               >
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Filters</p>
+                  <button
+                    v-if="hasActiveFilters"
+                    type="button"
+                    class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                    @click="clearAllFilters"
+                  >
+                    Clear all
+                  </button>
+                </div>
                 <div>
                   <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
@@ -219,69 +230,73 @@
                 </div>
                 <div>
                   <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Brands</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Colors</p>
                     <button
-                      v-if="selectedBrand"
+                      v-if="selectedColors.length"
                       type="button"
                       class="text-xs font-semibold text-primary-600 hover:text-primary-500"
-                      @click="clearBrandFilter"
+                      @click="clearColorFilter"
                     >
                       Clear
                     </button>
                   </div>
                   <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="brand in brandOptions"
-                      :key="brand"
+                      v-for="color in colorOptions"
+                      :key="color"
                       type="button"
-                      class="flex w-full items-center justify-between rounded-full px-4 py-2 text-sm font-medium transition"
-                      :class="
-                        selectedBrand === brand
-                          ? 'bg-primary-50 text-primary-600'
-                          : 'text-slate-600 hover:bg-slate-100'
-                      "
-                      @click="toggleBrandFilter(brand)"
+                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      :class="selectedColors.includes(color)
+                        ? 'bg-primary-50 text-primary-700'
+                        : 'text-slate-700 hover:bg-slate-100'"
+                      @click="toggleColorFilter(color)"
                     >
-                      {{ brand }}
+                      <span class="truncate">{{ color }}</span>
+                      <span
+                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
+                        :class="selectedColors.includes(color)
+                          ? 'bg-primary-600 border-primary-600'
+                          : 'bg-white'"
+                      ></span>
                     </button>
-                    <p v-if="!brandOptions.length" class="px-4 py-2 text-sm text-slate-500">
-                      No brand facets for this search.
+                    <p v-if="!colorOptions.length" class="px-4 py-2 text-sm text-slate-500">
+                      No color facets for this search.
                     </p>
                   </div>
                 </div>
                 <div>
                   <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sizes</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Materials</p>
                     <button
-                      v-if="selectedSizes.length"
+                      v-if="selectedMaterials.length"
                       type="button"
                       class="text-xs font-semibold text-primary-600 hover:text-primary-500"
-                      @click="clearSizeFilter"
+                      @click="clearMaterialFilter"
                     >
                       Clear
                     </button>
                   </div>
                   <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="size in sizeOptions"
-                      :key="size"
+                      v-for="material in materialOptions"
+                      :key="material"
                       type="button"
                       class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
-                      :class="selectedSizes.includes(size)
+                      :class="selectedMaterials.includes(material)
                         ? 'bg-primary-50 text-primary-700'
                         : 'text-slate-700 hover:bg-slate-100'"
-                      @click="toggleSizeFilter(size)"
+                      @click="toggleMaterialFilter(material)"
                     >
-                      <span class="truncate">{{ size }}</span>
+                      <span class="truncate">{{ material }}</span>
                       <span
                         class="ml-3 h-4 w-4 rounded-full border border-slate-300"
-                        :class="selectedSizes.includes(size)
+                        :class="selectedMaterials.includes(material)
                           ? 'bg-primary-600 border-primary-600'
                           : 'bg-white'"
                       ></span>
                     </button>
-                    <p v-if="!sizeOptions.length" class="px-3 py-2 text-xs text-slate-500">
-                      No sizes found.
+                    <p v-if="!materialOptions.length" class="px-4 py-2 text-sm text-slate-500">
+                      No material facets for this search.
                     </p>
                   </div>
                 </div>
@@ -361,33 +376,38 @@
                 >
                   {{ searchError }}
                 </div>
-                <div
-                  v-else-if="searchResults.length === 0"
-                  class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
-                >
-                  No products found for "{{ searchQuery.trim() }}".
-                </div>
-                <div v-else class="relative">
-                  <div
-                    v-if="autocompleteSuggestions.length"
-                    class="pointer-events-auto no-scrollbar absolute inset-x-0 top-0 z-10 overflow-x-auto whitespace-nowrap px-1 py-2"
-                  >
-                    <div class="no-scrollbar flex items-center gap-2">
+                <div v-else class="space-y-4">
+                  <div v-if="autocompleteSuggestions.length" class="pointer-events-auto max-w-full px-1 py-2">
+                    <div class="flex max-w-full flex-wrap gap-2">
                       <button
                         v-for="suggestion in autocompleteSuggestions"
                         :key="suggestion"
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                        class="inline-flex max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:max-w-[32rem]"
                         @click="applySuggestion(suggestion)"
                       >
-                        <MagnifyingGlassIcon class="h-4 w-4 text-slate-500" />
-                        <span>{{ suggestion }}</span>
+                        <MagnifyingGlassIcon class="h-4 w-4 flex-none text-slate-500" />
+                        <span class="min-w-0 flex-1 truncate">{{ suggestion }}</span>
                       </button>
                     </div>
                   </div>
                   <div
+                    v-if="searchResults.length === 0"
+                    class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
+                  >
+                    <template v-if="searchQuery.trim().length >= 2">
+                      No products found for "{{ searchQuery.trim() }}".
+                    </template>
+                    <template v-else-if="autocompleteSuggestions.length">
+                      Recent suggestions
+                    </template>
+                    <template v-else>
+                      Start typing to search the catalog.
+                    </template>
+                  </div>
+                  <div
+                    v-else
                     class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-                    :class="{ 'pt-16': autocompleteSuggestions.length }"
                   >
 	                    <article
 	                      v-for="product in searchResults"
@@ -442,8 +462,8 @@
 	                          <p class="text-base font-semibold text-primary-600">
 	                            {{ formatPrice(product.price) }}
                           </p>
-                        </div>
-                      </div>
+                  </div>
+                </div>
                       <div class="mt-6 flex flex-row items-center gap-3">
                         <button
                           type="button"
@@ -531,6 +551,10 @@ interface ApiSearchHit {
   discountpercentage?: number | string | null
   sku?: string | number | null
   size?: string[] | string | number | null
+  color?: string[] | string | null
+  colors?: string[] | string | null
+  material?: string[] | string | null
+  materials?: string[] | string | null
   brand?: string | null
   tag?: string | null
   tags?: string[] | string | null
@@ -540,7 +564,10 @@ interface ApiSearchHit {
 }
 
 interface ApiFacetResponse {
-  brand?: {
+  color?: {
+    values?: [string, number][]
+  }
+  material?: {
     values?: [string, number][]
   }
 }
@@ -564,6 +591,8 @@ interface SearchHit {
   discountPercentage: number | null
   sku: string | null
   sizes: string[]
+  colors: string[]
+  materials: string[]
   recoSource: 'abtasty' | null
   brand: string | null
   tag: string | null
@@ -573,6 +602,7 @@ interface SearchHit {
 const SEARCH_ENDPOINT = '/api/abtasty-search'
 const AUTOCOMPLETE_ENDPOINT = 'https://search-api.abtasty.com/autocomplete'
 const AUTOCOMPLETE_CLIENT_ID = '47c5c9b4ee0a19c9859f47734c1e8200'
+const AUTOCOMPLETE_STORAGE_KEY = 'header-search-autocomplete-suggestions'
 const FALLBACK_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
 const PRICE_SLIDER_MIN = 0
 const PRICE_SLIDER_MAX = 500
@@ -637,12 +667,12 @@ const searchResults = ref<SearchHit[]>([])
 const searchError = ref('')
 const isSearching = ref(false)
 const isLoadingMore = ref(false)
-const brandOptions = ref<string[]>([])
+const colorOptions = ref<string[]>([])
+const materialOptions = ref<string[]>([])
 const categoryOptions = ref<string[]>([])
-const sizeOptions = ref<string[]>([])
-const selectedBrand = ref<string | null>(null)
+const selectedColors = ref<string[]>([])
+const selectedMaterials = ref<string[]>([])
 const selectedCategories = ref<string[]>([])
-const selectedSizes = ref<string[]>([])
 const selectedPriceMin = ref(PRICE_SLIDER_MIN)
 const selectedPriceMax = ref(PRICE_SLIDER_MAX)
 const autocompleteSuggestions = ref<string[]>([])
@@ -666,6 +696,12 @@ const isDesktop = computed(() => viewportWidth.value >= 1024)
 const hasCustomPriceRange = computed(
   () => selectedPriceMin.value > PRICE_SLIDER_MIN || selectedPriceMax.value < PRICE_SLIDER_MAX
 )
+const hasActiveFilters = computed(
+  () => selectedColors.value.length > 0
+    || selectedMaterials.value.length > 0
+    || selectedCategories.value.length > 0
+    || hasCustomPriceRange.value
+)
 const priceFillStyle = computed(() => {
   const span = PRICE_SLIDER_MAX - PRICE_SLIDER_MIN || 1
   const left = ((selectedPriceMin.value - PRICE_SLIDER_MIN) / span) * 100
@@ -678,6 +714,31 @@ const priceFillStyle = computed(() => {
 
 const { formatCurrency } = useSiteCurrency()
 const formatPrice = (value: number) => formatCurrency(value)
+const saveAutocompleteSuggestions = (suggestions: string[]) => {
+  if (!import.meta.client) return
+  try {
+    localStorage.setItem(AUTOCOMPLETE_STORAGE_KEY, JSON.stringify(suggestions.slice(0, 6)))
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+const restoreAutocompleteSuggestions = () => {
+  if (!import.meta.client) return
+  try {
+    const raw = localStorage.getItem(AUTOCOMPLETE_STORAGE_KEY)
+    if (!raw) return
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return
+    autocompleteSuggestions.value = parsed
+      .map((entry) => (typeof entry === 'string' ? entry.trim() : ''))
+      .filter(Boolean)
+      .slice(0, 6)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 const triggerSearchWithFilters = () => {
   if (hasMinimumQuery.value) {
     performSearch(searchQuery.value)
@@ -720,6 +781,37 @@ const normalizeTag = (value: unknown): string | null => {
   return null
 }
 
+const normalizeStringList = (value: unknown): string[] => {
+  if (value === null || value === undefined) return []
+  if (Array.isArray(value)) {
+    return value.flatMap((entry) => normalizeStringList(entry))
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return [String(value)]
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (!trimmed) return []
+    const looksLikeJsonArray = trimmed.startsWith('[') && trimmed.endsWith(']')
+    const looksLikeQuotedJson = trimmed.startsWith('"') && trimmed.endsWith('"')
+    if (looksLikeJsonArray || looksLikeQuotedJson) {
+      try {
+        const parsed = JSON.parse(trimmed) as unknown
+        const parsedList = normalizeStringList(parsed)
+        if (parsedList.length) return parsedList
+      } catch {
+        // Fall back below.
+      }
+    }
+    if (trimmed.includes(',')) {
+      const split = trimmed.split(',').map((part) => part.trim()).filter(Boolean)
+      if (split.length > 1) return split
+    }
+    return [trimmed]
+  }
+  return []
+}
+
 const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
   id: String(hit.id),
   name: hit.name?.trim() || hit.title?.trim() || 'Product',
@@ -741,34 +833,12 @@ const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
     ?? normalizeDiscountPercentage(hit.discountpercentage),
   sku: typeof hit.sku === 'string' || typeof hit.sku === 'number' ? String(hit.sku).trim() || null : null,
   sizes: (() => {
-    const normalizeSizes = (value: unknown): string[] => {
-      if (value === null || value === undefined) return []
-      if (Array.isArray(value)) return value.flatMap((entry) => normalizeSizes(entry))
-      if (typeof value === 'number' && Number.isFinite(value)) return [String(value)]
-      if (typeof value === 'string') {
-        const trimmed = value.trim()
-        if (!trimmed) return []
-        const looksLikeJsonArray = trimmed.startsWith('[') && trimmed.endsWith(']')
-        const looksLikeQuotedJson = trimmed.startsWith('"') && trimmed.endsWith('"')
-        if (looksLikeJsonArray || looksLikeQuotedJson) {
-          try {
-            const parsed = JSON.parse(trimmed) as unknown
-            const parsedList = normalizeSizes(parsed)
-            if (parsedList.length) return parsedList
-          } catch {
-            // Fall back below
-          }
-        }
-        if (trimmed.includes(',')) {
-          const split = trimmed.split(',').map((part) => part.trim()).filter(Boolean)
-          if (split.length > 1) return split
-        }
-        return [trimmed]
-      }
-      return []
-    }
-    return normalizeSizes(hit.size)
+    return normalizeStringList(hit.size)
   })(),
+  colors: normalizeStringList(hit.color).concat(normalizeStringList(hit.colors))
+    .filter((entry, index, list) => list.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index),
+  materials: normalizeStringList(hit.material).concat(normalizeStringList(hit.materials))
+    .filter((entry, index, list) => list.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index),
   recoSource: 'abtasty',
   brand: hit.brand?.trim() || null,
   tag: normalizeTag(hit.tag) ?? normalizeTag(hit.tags),
@@ -834,7 +904,8 @@ const performSearch = async (query: string, options: { page?: number; append?: b
   console.debug('[Search] start', {
     query: trimmed,
     vendor: normalizedVendor || null,
-    brand: selectedBrand.value,
+    colors: selectedColors.value,
+    materials: selectedMaterials.value,
     price: {
       min: selectedPriceMin.value,
       max: selectedPriceMax.value,
@@ -849,17 +920,19 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     url.searchParams.set('page', String(requestedPage))
     url.searchParams.set('hitsPerPage', String(SEARCH_HITS_PER_PAGE))
 
-    if (selectedBrand.value) {
-      url.searchParams.append('brand', selectedBrand.value)
+    if (selectedColors.value.length) {
+      for (const color of selectedColors.value) {
+        url.searchParams.append('color', color)
+      }
+    }
+    if (selectedMaterials.value.length) {
+      for (const material of selectedMaterials.value) {
+        url.searchParams.append('material', material)
+      }
     }
     if (selectedCategories.value.length) {
       for (const category of selectedCategories.value) {
         url.searchParams.append('category', category)
-      }
-    }
-    if (selectedSizes.value.length) {
-      for (const size of selectedSizes.value) {
-        url.searchParams.append('size', size)
       }
     }
     if (hasCustomPriceRange.value) {
@@ -870,7 +943,8 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     console.debug('[Search] request', {
       url: url.toString(),
       vendor: normalizedVendor || null,
-      brand: selectedBrand.value,
+      colors: selectedColors.value,
+      materials: selectedMaterials.value,
       categories: selectedCategories.value,
       priceRange: hasCustomPriceRange.value
         ? { min: selectedPriceMin.value, max: selectedPriceMax.value }
@@ -878,7 +952,9 @@ const performSearch = async (query: string, options: { page?: number; append?: b
       page: requestedPage
     })
 
-    const response = await fetch(url.toString())
+    const response = await fetch(url.toString(), {
+      cache: 'no-store'
+    })
 
     if (!response.ok) {
       console.error('[Search] response error', {
@@ -906,57 +982,59 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     totalHits.value = Number.isFinite(data.totalHits) ? Number(data.totalHits) : searchResults.value.length
     console.debug('[Search] results', {
       totalHits: normalizedHits.length,
-      brandsFacetCount: data.facets?.brand?.values?.length ?? 0,
+      colorsFacetCount: data.facets?.color?.values?.length ?? 0,
+      materialsFacetCount: data.facets?.material?.values?.length ?? 0,
       page: currentPage.value,
       totalPages: totalPages.value,
       totalHitsAll: totalHits.value
     })
 
     const sourceHits = shouldAppend ? searchResults.value : normalizedHits
-    const brandsFromHits = Array.from(
+    const colorsFromHits = Array.from(
       new Set(
         sourceHits
-          .map((hit) => hit.brand?.trim())
-          .filter((brand): brand is string => Boolean(brand))
+          .flatMap((hit) => hit.colors.map((color) => color.trim()))
+          .filter((color): color is string => Boolean(color))
       )
     ).sort((a, b) => a.localeCompare(b))
 
-    if (brandsFromHits.length > 0) {
-      brandOptions.value = selectedBrand.value && !brandsFromHits.includes(selectedBrand.value)
-        ? [...brandsFromHits, selectedBrand.value].sort((a, b) => a.localeCompare(b))
-        : brandsFromHits
+    if (colorsFromHits.length > 0) {
+      colorOptions.value = selectedColors.value.length
+        ? Array.from(new Set([...colorsFromHits, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
+        : colorsFromHits
     } else {
-      const brandsFromFacets =
-        data.facets?.brand?.values
+      const colorsFromFacets =
+        data.facets?.color?.values
           ?.map(([label]) => label?.trim())
           .filter((label): label is string => Boolean(label)) ?? []
-      brandOptions.value = selectedBrand.value && !brandsFromFacets.includes(selectedBrand.value)
-        ? [...brandsFromFacets, selectedBrand.value].sort((a, b) => a.localeCompare(b))
-        : brandsFromFacets
+      colorOptions.value = selectedColors.value.length
+        ? Array.from(new Set([...colorsFromFacets, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
+        : colorsFromFacets
     }
-    console.debug('[Search] brand options', { count: brandOptions.value.length })
+    console.debug('[Search] color options', { count: colorOptions.value.length })
 
-    const sizeSet = new Set<string>()
-    let sawOneSize = false
-    for (const hit of sourceHits) {
-      for (const size of hit.sizes) {
-        const normalized = size?.trim()
-        if (!normalized) continue
-        if (normalized.toLowerCase() === 'one size') {
-          sawOneSize = true
-          continue
-        }
-        sizeSet.add(normalized)
-      }
+    const materialsFromHits = Array.from(
+      new Set(
+        sourceHits
+          .flatMap((hit) => hit.materials.map((material) => material.trim()))
+          .filter((material): material is string => Boolean(material))
+      )
+    ).sort((a, b) => a.localeCompare(b))
+
+    if (materialsFromHits.length > 0) {
+      materialOptions.value = selectedMaterials.value.length
+        ? Array.from(new Set([...materialsFromHits, ...selectedMaterials.value])).sort((a, b) => a.localeCompare(b))
+        : materialsFromHits
+    } else {
+      const materialsFromFacets =
+        data.facets?.material?.values
+          ?.map(([label]) => label?.trim())
+          .filter((label): label is string => Boolean(label)) ?? []
+      materialOptions.value = selectedMaterials.value.length
+        ? Array.from(new Set([...materialsFromFacets, ...selectedMaterials.value])).sort((a, b) => a.localeCompare(b))
+        : materialsFromFacets
     }
-    const sizesFromHits = Array.from(sizeSet).sort((a, b) => a.localeCompare(b))
-    const mergedSizes = new Set(sizesFromHits)
-    for (const size of selectedSizes.value) {
-      const normalized = size.trim()
-      if (normalized) mergedSizes.add(normalized)
-    }
-    const mergedSizeList = Array.from(mergedSizes).sort((a, b) => a.localeCompare(b))
-    sizeOptions.value = mergedSizeList.length > 0 ? mergedSizeList : (sawOneSize ? ['One Size'] : [])
+    console.debug('[Search] material options', { count: materialOptions.value.length })
 
     const categoriesFromHits = Array.from(
       new Set(
@@ -985,8 +1063,8 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     totalPages.value = 0
     totalHits.value = 0
     infiniteScrollLastPageRequested.value = -1
+    colorOptions.value = []
     categoryOptions.value = []
-    sizeOptions.value = []
   } finally {
     if (requestId === latestRequestId) {
       isSearching.value = false
@@ -1011,7 +1089,7 @@ watch(searchQuery, (value) => {
     searchError.value = ''
     isSearching.value = false
     if (!suppressAutocomplete) {
-      autocompleteSuggestions.value = []
+      restoreAutocompleteSuggestions()
     } else {
       suppressAutocomplete = false
     }
@@ -1112,6 +1190,9 @@ const openOverlay = () => {
   closeMobileMenu()
   isOverlayOpen.value = true
   isFilterPanelOpen.value = true
+  if (!searchQuery.value.trim()) {
+    restoreAutocompleteSuggestions()
+  }
 }
 
 const openCartDrawer = () => {
@@ -1125,15 +1206,15 @@ const clearSearch = () => {
   searchResults.value = []
   searchError.value = ''
   isSearching.value = false
-  selectedBrand.value = null
+  selectedColors.value = []
+  selectedMaterials.value = []
   selectedCategories.value = []
-  selectedSizes.value = []
   selectedPriceMin.value = PRICE_SLIDER_MIN
   selectedPriceMax.value = PRICE_SLIDER_MAX
-  brandOptions.value = []
+  colorOptions.value = []
+  materialOptions.value = []
   categoryOptions.value = []
-  sizeOptions.value = []
-  autocompleteSuggestions.value = []
+  restoreAutocompleteSuggestions()
   currentPage.value = 0
   totalPages.value = 0
   totalHits.value = 0
@@ -1147,12 +1228,12 @@ const closeOverlay = () => {
   searchResults.value = []
   searchError.value = ''
   isSearching.value = false
-  selectedBrand.value = null
-  brandOptions.value = []
+  selectedColors.value = []
+  selectedMaterials.value = []
+  colorOptions.value = []
+  materialOptions.value = []
   selectedCategories.value = []
   categoryOptions.value = []
-  selectedSizes.value = []
-  sizeOptions.value = []
   autocompleteSuggestions.value = []
   selectedPriceMin.value = PRICE_SLIDER_MIN
   selectedPriceMax.value = PRICE_SLIDER_MAX
@@ -1163,14 +1244,20 @@ const closeOverlay = () => {
   infiniteScrollLastPageRequested.value = -1
 }
 
-const toggleBrandFilter = (brand: string) => {
-  const normalized = brand.trim()
+const toggleMaterialFilter = (material: string) => {
+  const normalized = material.trim()
 
   if (!normalized) {
     return
   }
 
-  selectedBrand.value = selectedBrand.value === normalized ? null : normalized
+  const next = new Set(selectedMaterials.value)
+  if (next.has(normalized)) {
+    next.delete(normalized)
+  } else {
+    next.add(normalized)
+  }
+  selectedMaterials.value = Array.from(next)
 
   triggerSearchWithFilters()
 }
@@ -1190,29 +1277,6 @@ const toggleCategoryFilter = (category: string) => {
   triggerSearchWithFilters()
 }
 
-const toggleSizeFilter = (size: string) => {
-  const normalized = size.trim()
-  if (!normalized) {
-    return
-  }
-  const next = new Set(selectedSizes.value)
-  if (next.has(normalized)) {
-    next.delete(normalized)
-  } else {
-    next.add(normalized)
-  }
-  selectedSizes.value = Array.from(next)
-  triggerSearchWithFilters()
-}
-
-const clearSizeFilter = () => {
-  if (!selectedSizes.value.length) {
-    return
-  }
-  selectedSizes.value = []
-  triggerSearchWithFilters()
-}
-
 const clearCategoryFilter = () => {
   if (!selectedCategories.value.length) {
     return
@@ -1221,12 +1285,54 @@ const clearCategoryFilter = () => {
   triggerSearchWithFilters()
 }
 
-const clearBrandFilter = () => {
-  if (!selectedBrand.value) {
+const toggleColorFilter = (color: string) => {
+  const normalized = color.trim()
+
+  if (!normalized) {
     return
   }
 
-  selectedBrand.value = null
+  const next = new Set(selectedColors.value)
+  if (next.has(normalized)) {
+    next.delete(normalized)
+  } else {
+    next.add(normalized)
+  }
+  selectedColors.value = Array.from(next)
+
+  triggerSearchWithFilters()
+}
+
+const clearMaterialFilter = () => {
+  if (!selectedMaterials.value.length) {
+    return
+  }
+
+  selectedMaterials.value = []
+
+  triggerSearchWithFilters()
+}
+
+const clearColorFilter = () => {
+  if (!selectedColors.value.length) {
+    return
+  }
+
+  selectedColors.value = []
+
+  triggerSearchWithFilters()
+}
+
+const clearAllFilters = () => {
+  if (!hasActiveFilters.value) {
+    return
+  }
+
+  selectedColors.value = []
+  selectedMaterials.value = []
+  selectedCategories.value = []
+  selectedPriceMin.value = PRICE_SLIDER_MIN
+  selectedPriceMax.value = PRICE_SLIDER_MAX
 
   triggerSearchWithFilters()
 }
@@ -1338,7 +1444,7 @@ const performAutocomplete = async (query: string) => {
 
   if (!trimmed) {
     console.debug('[Search][Autocomplete] skip: empty query')
-    autocompleteSuggestions.value = []
+    restoreAutocompleteSuggestions()
     return
   }
 
@@ -1373,6 +1479,7 @@ const performAutocomplete = async (query: string) => {
       data.suggestions?.map((suggestion) => suggestion.text?.trim())
         .filter((text): text is string => Boolean(text))
         .slice(0, 6) ?? []
+    saveAutocompleteSuggestions(autocompleteSuggestions.value)
     console.debug('[Search][Autocomplete] results', {
       count: autocompleteSuggestions.value.length
     })
@@ -1385,7 +1492,6 @@ const performAutocomplete = async (query: string) => {
       return
     }
     console.error('Failed to fetch autocomplete suggestions', error)
-    autocompleteSuggestions.value = []
   }
 }
 
@@ -1417,6 +1523,7 @@ const initializeFromRouteQuery = () => {
 }
 
 onMounted(() => {
+  restoreAutocompleteSuggestions()
   updateOverlayOffset()
   handleResize()
   window.addEventListener('resize', updateOverlayOffset, { passive: true })

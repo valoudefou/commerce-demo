@@ -1,5 +1,5 @@
 import { createError, useRuntimeConfig } from '#imports'
-import { getQuery, setResponseStatus } from 'h3'
+import { getQuery, setHeader, setResponseStatus } from 'h3'
 import { getSelectedVendor } from '@/server/utils/vendors'
 import { fetchUpstreamJson } from '@/server/utils/upstreamFetch'
 import type { RemoteResponse } from '@/server/utils/products'
@@ -33,17 +33,62 @@ const appendListFilter = (url: URL, field: string, values: string[]) => {
   }
 }
 
-const normalizeSearchText = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gi, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
+const MATERIAL_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  { label: 'Steel', pattern: /\bsteel\b/i },
+  { label: 'Yellow Gold', pattern: /\byellow gold\b/i },
+  { label: 'Rose Gold', pattern: /\brose gold\b/i },
+  { label: 'White Gold', pattern: /\bwhite gold\b/i },
+  { label: 'Gold', pattern: /\bgold\b/i },
+  { label: 'Platinum', pattern: /\bplatinum\b/i },
+  { label: 'Leather', pattern: /\bleather\b/i },
+  { label: 'Calfskin', pattern: /\bcalfskin\b/i },
+  { label: 'Alligator', pattern: /\balligator(?:-skin)?\b/i },
+  { label: 'Diamond', pattern: /\bdiamond(?:s)?\b/i },
+  { label: 'Sapphire', pattern: /\bsapphire(?:s)?\b/i },
+  { label: 'Emerald', pattern: /\bemerald(?:s)?\b/i },
+  { label: 'Onyx', pattern: /\bonyx\b/i },
+  { label: 'Ceramic', pattern: /\bceramic\b/i }
+]
 
-const tokenizeQuery = (value: string) => {
-  const normalized = normalizeSearchText(value)
-  if (!normalized) return []
-  return normalized.split(' ').filter((token) => token.length >= 2)
+const COLOR_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
+  { label: 'Black', pattern: /\bblack\b/i },
+  { label: 'White', pattern: /\bwhite\b/i },
+  { label: 'Blue', pattern: /\bblue\b/i },
+  { label: 'Navy', pattern: /\bnavy\b/i },
+  { label: 'Red', pattern: /\bred\b/i },
+  { label: 'Green', pattern: /\bgreen\b/i },
+  { label: 'Grey', pattern: /\bgrey\b|\bgray\b/i },
+  { label: 'Silver', pattern: /\bsilver(?:ed)?\b/i },
+  { label: 'Gold', pattern: /\bgold(?:en)?\b/i },
+  { label: 'Rose Gold', pattern: /\brose gold\b/i },
+  { label: 'Yellow Gold', pattern: /\byellow gold\b/i },
+  { label: 'White Gold', pattern: /\bwhite gold\b/i },
+  { label: 'Burgundy', pattern: /\bburgundy\b/i },
+  { label: 'Beige', pattern: /\bbeige\b/i },
+  { label: 'Brown', pattern: /\bbrown\b/i },
+  { label: 'Champagne', pattern: /\bchampagne\b/i }
+]
+
+const extractMaterials = (...values: Array<string | null | undefined>) => {
+  const haystack = values.filter(Boolean).join(' ')
+  if (!haystack.trim()) return []
+  return MATERIAL_PATTERNS
+    .filter(({ pattern }) => pattern.test(haystack))
+    .map(({ label }) => label)
+}
+
+const extractColors = (...values: Array<string | null | undefined>) => {
+  const haystack = values.filter(Boolean).join(' ')
+  if (!haystack.trim()) return []
+  return COLOR_PATTERNS
+    .filter(({ pattern }) => pattern.test(haystack))
+    .map(({ label }) => label)
+}
+
+const matchesSelectedValues = (available: string[], selected: string[]) => {
+  if (!selected.length) return true
+  const normalizedAvailable = new Set(available.map((value) => value.trim().toLowerCase()).filter(Boolean))
+  return selected.some((value) => normalizedAvailable.has(value.trim().toLowerCase()))
 }
 
 const extractVendorFromHit = (hit: Record<string, unknown>): string => {
@@ -66,37 +111,11 @@ const extractVendorFromHit = (hit: Record<string, unknown>): string => {
   return ''
 }
 
-const hitMatchesQuery = (hit: Record<string, unknown>, query: string) => {
-  const tokens = tokenizeQuery(query)
-  if (tokens.length === 0) return true
-
-  const fields: unknown[] = [hit.title, hit.name, hit.brand, hit.tag, hit.tags, hit.sku, hit.id, hit.category_id]
-  if (Array.isArray(hit.categories_ids)) {
-    fields.push(...hit.categories_ids)
-  }
-
-  const haystack = normalizeSearchText(
-    fields
-      .flatMap((field) => {
-        if (field === null || field === undefined) return []
-        if (typeof field === 'string' || typeof field === 'number' || typeof field === 'boolean') return [String(field)]
-        return []
-      })
-      .join(' ')
-  )
-  if (!haystack) return false
-
-  const matchCount = tokens.reduce((count, token) => (haystack.includes(token) ? count + 1 : count), 0)
-  const required =
-    tokens.length <= 2
-      ? tokens.length
-      : tokens.length === 3
-        ? 2
-        : Math.min(tokens.length, Math.max(2, Math.ceil(tokens.length * 0.67)))
-  return matchCount >= required
-}
-
 export default defineEventHandler(async (event) => {
+  setHeader(event, 'cache-control', 'private, no-store, max-age=0')
+  setHeader(event, 'pragma', 'no-cache')
+  setHeader(event, 'expires', '0')
+
   const query = getQuery(event)
   const wildcard = query.wildcard === 'true'
   const textInput = typeof query.text === 'string' ? query.text.trim() : ''
@@ -114,33 +133,32 @@ export default defineEventHandler(async (event) => {
     typeof query.hitsPerPage === 'string' ? query.hitsPerPage : String(query.hitsPerPage ?? '24')
   const requestedPage = Number.parseInt(pageRaw, 10)
   const requestedHitsPerPage = Number.parseInt(hitsPerPageRaw, 10)
-  const page = Number.isFinite(requestedPage) && requestedPage >= 0 ? String(requestedPage) : '0'
-  const hitsPerPage =
-    Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? String(requestedHitsPerPage) : '24'
+  const pageNumber = Number.isFinite(requestedPage) && requestedPage >= 0 ? requestedPage : 0
+  const hitsPerPageNumber =
+    Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? requestedHitsPerPage : 24
   const categories = asArray(query.category).map((value) => value.trim()).filter(Boolean)
-  const brands = asArray(query.brand).map((value) => value.trim()).filter(Boolean)
-  const sizes = asArray(query.size).map((value) => value.trim()).filter(Boolean)
-  const categoryField = categories.length ? 'categories_ids' : ''
+  const colors = asArray(query.color).map((value) => value.trim()).filter(Boolean)
+  const materials = asArray(query.material).map((value) => value.trim()).filter(Boolean)
+  const categoryField = categories.length ? 'category_id' : ''
   const priceMin = typeof query.priceMin === 'string' ? query.priceMin : null
   const priceMax = typeof query.priceMax === 'string' ? query.priceMax : null
+  const skipVendor = query.skipVendor === 'true'
   const vendorOverride = typeof query.vendor === 'string' ? query.vendor.trim() : ''
-  const vendorId = vendorOverride ? vendorOverride : await getSelectedVendor(event)
+  const vendorId = skipVendor ? '' : (vendorOverride ? vendorOverride : await getSelectedVendor(event))
   const normalizedVendor = vendorId.trim()
   const normalizedVendorLower = normalizedVendor.toLowerCase()
 
   const url = new URL(SEARCH_ENDPOINT)
   url.searchParams.set('index', SEARCH_INDEX)
   url.searchParams.set('text', text)
-  url.searchParams.set('page', page)
-  url.searchParams.set('hitsPerPage', hitsPerPage)
+  url.searchParams.set('page', String(pageNumber))
+  url.searchParams.set('hitsPerPage', String(hitsPerPageNumber))
 
   if (categoryField && categories.length) {
     appendListFilter(url, categoryField, categories)
   }
-  appendListFilter(url, 'brand', brands)
-  if (sizes.length) {
-    appendListFilter(url, 'size', sizes)
-  }
+  appendListFilter(url, 'color', colors)
+  appendListFilter(url, 'material', materials)
 
   if (priceMin !== null || priceMax !== null) {
     if (priceMin !== null) {
@@ -148,8 +166,9 @@ export default defineEventHandler(async (event) => {
       url.searchParams.append('filters[price][0][value]', priceMin)
     }
     if (priceMax !== null) {
-      url.searchParams.append('filters[price][1][operator]', '<')
-      url.searchParams.append('filters[price][1][value]', priceMax)
+      const maxIndex = priceMin !== null ? 1 : 0
+      url.searchParams.append(`filters[price][${maxIndex}][operator]`, '<')
+      url.searchParams.append(`filters[price][${maxIndex}][value]`, priceMax)
     }
   }
 
@@ -158,9 +177,9 @@ export default defineEventHandler(async (event) => {
     endpoint: upstreamUrl,
     text,
     vendor: normalizedVendor || null,
-    brands,
+    colors,
+    materials,
     categories,
-    sizes,
     priceMin: priceMin ?? null,
     priceMax: priceMax ?? null
   })
@@ -201,19 +220,13 @@ export default defineEventHandler(async (event) => {
     }
 
     const payload = await response.json()
+
     if (normalizedVendor && Array.isArray(payload?.hits)) {
       payload.hits = payload.hits.filter((hit: unknown) => {
         if (!hit || typeof hit !== 'object') return false
         const record = hit as Record<string, unknown>
         const vendorValue = extractVendorFromHit(record)
         return vendorValue.trim().toLowerCase() === normalizedVendorLower
-      })
-    }
-
-    if (text !== '*' && Array.isArray(payload?.hits)) {
-      payload.hits = payload.hits.filter((hit: unknown) => {
-        if (!hit || typeof hit !== 'object') return false
-        return hitMatchesQuery(hit as Record<string, unknown>, textInput)
       })
     }
 
@@ -237,7 +250,6 @@ export default defineEventHandler(async (event) => {
             params: {
               limit: Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? requestedHitsPerPage : 24,
               ...(text !== '*' ? { q: text } : {}),
-              ...(brands.length ? { brandId: brands[0] } : {}),
               ...(categories.length ? { categoryId: categories[0] } : {}),
               includeRaw: 'true'
             }
@@ -255,16 +267,40 @@ export default defineEventHandler(async (event) => {
           discountPercentage: product.discountPercentage ?? null,
           sku: product.sku ?? null,
           size: product.sizes ?? [],
+          colors: extractColors(product.description, ...(product.highlights ?? [])),
+          materials: extractMaterials(product.description, ...(product.highlights ?? [])),
           brand: product.brand ?? null,
           vendor: product.vendor ?? normalizedVendor,
           category_id: product.category ?? null,
           categories_ids: product.categoryIds ?? []
         }))
 
+        const filteredHits = hits.filter((hit) => {
+          const hitColors = Array.isArray(hit.colors) ? hit.colors : []
+          const hitMaterials = Array.isArray(hit.materials) ? hit.materials : []
+          const hitCategories = [
+            ...(Array.isArray(hit.categories_ids) ? hit.categories_ids : []),
+            ...(typeof hit.category_id === 'string' ? [hit.category_id] : [])
+          ]
+          const priceValue = typeof hit.price === 'number'
+            ? hit.price
+            : typeof hit.price === 'string'
+              ? Number.parseFloat(hit.price)
+              : Number.NaN
+          const matchesPriceMin = priceMin === null || (Number.isFinite(priceValue) && priceValue > Number.parseFloat(priceMin))
+          const matchesPriceMax = priceMax === null || (Number.isFinite(priceValue) && priceValue < Number.parseFloat(priceMax))
+
+          return matchesSelectedValues(hitColors, colors)
+            && matchesSelectedValues(hitMaterials, materials)
+            && matchesSelectedValues(hitCategories, categories)
+            && matchesPriceMin
+            && matchesPriceMax
+        })
+
         return {
-          hits,
-          totalPages: hits.length > 0 && (remote?.nextCursor ?? remote?.next_cursor) ? requestedPage + 2 : requestedPage + 1,
-          totalHits: hits.length,
+          hits: filteredHits,
+          totalPages: filteredHits.length > 0 && (remote?.nextCursor ?? remote?.next_cursor) ? requestedPage + 2 : requestedPage + 1,
+          totalHits: filteredHits.length,
           hitsPerPage: Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? requestedHitsPerPage : 24,
           page: Number.isFinite(requestedPage) && requestedPage >= 0 ? requestedPage : 0
         }
