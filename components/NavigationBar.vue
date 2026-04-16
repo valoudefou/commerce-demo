@@ -154,6 +154,7 @@
                 placeholder="Search the catalog"
                 autocomplete="off"
                 spellcheck="false"
+                @focus="handleSearchInputFocus"
               />
               <button
                 v-if="searchQuery"
@@ -395,24 +396,19 @@
                     v-if="searchResults.length === 0"
                     class="space-y-6"
                   >
-                    <div class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500">
-                      <template v-if="searchQuery.trim().length >= 2">
-                        No products found for "{{ searchQuery.trim() }}".
-                      </template>
-                      <template v-else-if="searchQuery.trim().length < 2 && autocompleteSuggestions.length">
-                        Recent suggestions
-                      </template>
-                      <template v-else-if="searchQuery.trim().length < 2">
-                        Start typing to search the catalog.
-                      </template>
+                    <div
+                      v-if="searchQuery.trim().length >= 2"
+                      class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
+                    >
+                      No products found for "{{ searchQuery.trim() }}".
                       <div
-                        v-if="searchQuery.trim().length >= 2 && isLoadingNoResultsRecommendations"
+                        v-if="isLoadingNoResultsRecommendations"
                         class="mt-6 text-center text-sm text-slate-500"
                       >
                         Loading best sellers...
                       </div>
                       <div
-                        v-else-if="searchQuery.trim().length >= 2 && noResultsRecommendations.length"
+                        v-else-if="noResultsRecommendations.length"
                         class="mt-6 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-3"
                       >
                         <article
@@ -501,6 +497,30 @@
                           </div>
                         </article>
                       </div>
+                    </div>
+                    <div
+                      v-else-if="searchQuery.trim().length === 0"
+                      class="space-y-6"
+                    >
+                      <div
+                        v-if="autocompleteSuggestions.length"
+                        class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-6 text-center text-sm text-slate-500"
+                      >
+                        Recent suggestions
+                      </div>
+                      <RecommendationsCarousel filter-field="homepage" />
+                    </div>
+                    <div
+                      v-else
+                      class="space-y-6"
+                    >
+                      <div
+                        v-if="autocompleteSuggestions.length"
+                        class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-6 text-center text-sm text-slate-500"
+                      >
+                        Recent suggestions
+                      </div>
+                      <RecommendationsCarousel filter-field="homepage" />
                     </div>
                   </div>
                   <div
@@ -597,17 +617,25 @@
 	                </div>
 	              </div>
 	            </div>
-            <div v-else>
+            <div v-else class="space-y-6">
               <div
-                class="rounded-2xl border border-slate-200 bg-white/80 px-6 py-12 text-center text-sm text-slate-500"
+                v-if="autocompleteSuggestions.length"
+                class="pointer-events-auto max-w-full px-1 py-2"
               >
-                <template v-if="!searchQuery.trim().length">
-                  Start typing to search the catalog.
-                </template>
-                <template v-else>
-                  Keep typing at least two characters to see results.
-                </template>
+                <div class="flex max-w-full flex-wrap gap-2">
+                  <button
+                    v-for="suggestion in autocompleteSuggestions"
+                    :key="suggestion"
+                    type="button"
+                    class="inline-flex max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:max-w-[32rem]"
+                    @click="applySuggestion(suggestion)"
+                  >
+                    <MagnifyingGlassIcon class="h-4 w-4 flex-none text-slate-500" />
+                    <span class="min-w-0 flex-1 truncate">{{ suggestion }}</span>
+                  </button>
+                </div>
               </div>
+              <RecommendationsCarousel filter-field="homepage" />
             </div>
           </div>
         </div>
@@ -1291,6 +1319,7 @@ watch(searchQuery, (value) => {
     } else {
       suppressAutocomplete = false
     }
+    clearNoResultsRecommendations()
     return
   }
 
@@ -1390,6 +1419,7 @@ const openOverlay = () => {
   isFilterPanelOpen.value = true
   if (!searchQuery.value.trim()) {
     restoreAutocompleteSuggestions()
+    clearNoResultsRecommendations()
   }
 }
 
@@ -1535,6 +1565,12 @@ const clearAllFilters = () => {
   selectedPriceMax.value = PRICE_SLIDER_MAX
 
   triggerSearchWithFilters()
+}
+
+const handleSearchInputFocus = () => {
+  if (!searchQuery.value.trim()) {
+    clearNoResultsRecommendations()
+  }
 }
 
 const clampMinPrice = (value: number) =>

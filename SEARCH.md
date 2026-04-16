@@ -48,6 +48,8 @@ The current AB Tasty search index is:
 The header search lives in `components/NavigationBar.vue`.
 
 Behavior:
+- Opening the search overlay before typing shows the shared homepage AB Tasty recommendations carousel.
+- Queries shorter than 2 characters do not trigger product search requests.
 - Search requests are sent only when the query has at least 2 characters.
 - Search is debounced by 300ms.
 - The client calls `/api/abtasty-search` with `cache: 'no-store'`.
@@ -90,6 +92,7 @@ Behavior:
   - when reopening the search overlay with an empty query
   - after clearing search
 - Suggestions stay visible even when product results are displayed.
+- When the query is empty or shorter than 2 characters, the overlay still shows the homepage recommendations carousel beneath any visible suggestion chips.
 
 ## AB Tasty Search Request Format
 
@@ -228,6 +231,18 @@ Fallback results are currently filtered locally by:
 - price min/max
 
 This is required because the visible result set for vendor-scoped searches often comes from the fallback endpoint, not directly from AB Tasty.
+
+## Search Overlay Recommendation States
+
+The header search overlay currently has two recommendation-driven states:
+
+- Before the user enters a valid search query, it renders the shared homepage `RecommendationsCarousel` fed by the AB Tasty homepage recommendation source.
+- If the user enters a valid search query and no product hits are returned, the overlay shows the separate no-results recommendation grid populated from the homepage recommendation source.
+
+Current UI details:
+
+- The empty overlay state is recommendation-driven, not a static placeholder.
+- The shared `RecommendationsCarousel` no longer shows its heading row or Prev/Next buttons.
 
 ## Caching
 
