@@ -508,7 +508,7 @@
                       >
                         Recent suggestions
                       </div>
-                      <RecommendationsCarousel filter-field="homepage" />
+                      <RecommendationsCarousel filter-field="homepage" :show-header="false" />
                     </div>
                     <div
                       v-else
@@ -520,7 +520,7 @@
                       >
                         Recent suggestions
                       </div>
-                      <RecommendationsCarousel filter-field="homepage" />
+                      <RecommendationsCarousel filter-field="homepage" :show-header="false" />
                     </div>
                   </div>
                   <div
@@ -635,7 +635,7 @@
                   </button>
                 </div>
               </div>
-              <RecommendationsCarousel filter-field="homepage" />
+              <RecommendationsCarousel filter-field="homepage" :show-header="false" />
             </div>
           </div>
         </div>
