@@ -3,6 +3,31 @@
     class="min-h-[360px] rounded-3xl border-slate-200 backdrop-blur relative"
     :aria-busy="loading ? 'true' : 'false'"
   >
+    <div v-if="props.showHeader" class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h3 class="section-title">{{ heading }}</h3>
+      </div>
+
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-primary-500 hover:text-primary-600 disabled:cursor-not-allowed disabled:border-slate-100 disabled:text-slate-300"
+          :disabled="!hasRecommendations || loading || !canScrollPrev"
+          @click="scrollCarousel('prev')"
+        >
+          Prev
+        </button>
+        <button
+          type="button"
+          class="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-primary-500 hover:text-primary-600 disabled:cursor-not-allowed disabled:border-slate-100 disabled:text-slate-300"
+          :disabled="!hasRecommendations || loading || !canScrollNext"
+          @click="scrollCarousel('next')"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+
     <p
       v-if="errorMessage"
       class="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
@@ -209,16 +234,19 @@ type RecommendationItem = {
   externalUrl?: string
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   filterValue?: string | Array<string | number> | number
   filterField?: RecommendationField
+  showHeader?: boolean
   cartCategories?: string[]
   addedToCartProductId?: string | number | null
   viewingItemId?: string | number | null
   viewingItemSku?: string | number | null
   cartProductIds?: Array<string | number>
   placementId?: string
-}>()
+}>(), {
+  showHeader: true
+})
 
 const route = useRoute()
 const activeVendor = useState<string>('active-vendor', () => '')
