@@ -6,6 +6,7 @@ import { fetchUpstreamJson } from '@/server/utils/upstreamFetch'
 
 const DEFAULT_VENDOR_ID = ''
 const VENDOR_COOKIE = 'abt_vendor'
+const LEGACY_VENDOR_COOKIE = 'vendor'
 const CACHE_TTL_MS = 1000 * 60 * 5
 
 export type Vendor = {
@@ -88,7 +89,11 @@ export const getSelectedVendor = async (event?: H3Event): Promise<string> => {
       ? String((event as { context?: Record<string, unknown> }).context?.vendorId).trim()
       : ''
   const cookieValue = event ? getCookie(event, VENDOR_COOKIE) : undefined
-  const candidate = contextVendor || (cookieValue ? String(cookieValue).trim() : '')
+  const legacyCookieValue = event ? getCookie(event, LEGACY_VENDOR_COOKIE) : undefined
+  const candidate =
+    contextVendor
+    || (cookieValue ? String(cookieValue).trim() : '')
+    || (legacyCookieValue ? String(legacyCookieValue).trim() : '')
   if (!candidate) {
     return ''
   }
