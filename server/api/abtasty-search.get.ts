@@ -137,6 +137,7 @@ export default defineEventHandler(async (event) => {
   const hitsPerPageNumber =
     Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? requestedHitsPerPage : 24
   const categories = asArray(query.category).map((value) => value.trim()).filter(Boolean)
+  const sizes = asArray(query.size).map((value) => value.trim()).filter(Boolean)
   const colors = asArray(query.color).map((value) => value.trim()).filter(Boolean)
   const materials = asArray(query.material).map((value) => value.trim()).filter(Boolean)
   const categoryField = categories.length ? 'category_id' : ''
@@ -157,6 +158,7 @@ export default defineEventHandler(async (event) => {
   if (categoryField && categories.length) {
     appendListFilter(url, categoryField, categories)
   }
+  appendListFilter(url, 'size', sizes)
   appendListFilter(url, 'color', colors)
   appendListFilter(url, 'material', materials)
 
@@ -177,6 +179,7 @@ export default defineEventHandler(async (event) => {
     endpoint: upstreamUrl,
     text,
     vendor: normalizedVendor || null,
+    sizes,
     colors,
     materials,
     categories,
@@ -276,6 +279,7 @@ export default defineEventHandler(async (event) => {
         }))
 
         const filteredHits = hits.filter((hit) => {
+          const hitSizes = Array.isArray(hit.size) ? hit.size : []
           const hitColors = Array.isArray(hit.colors) ? hit.colors : []
           const hitMaterials = Array.isArray(hit.materials) ? hit.materials : []
           const hitCategories = [
@@ -290,7 +294,8 @@ export default defineEventHandler(async (event) => {
           const matchesPriceMin = priceMin === null || (Number.isFinite(priceValue) && priceValue > Number.parseFloat(priceMin))
           const matchesPriceMax = priceMax === null || (Number.isFinite(priceValue) && priceValue < Number.parseFloat(priceMax))
 
-          return matchesSelectedValues(hitColors, colors)
+          return matchesSelectedValues(hitSizes, sizes)
+            && matchesSelectedValues(hitColors, colors)
             && matchesSelectedValues(hitMaterials, materials)
             && matchesSelectedValues(hitCategories, categories)
             && matchesPriceMin

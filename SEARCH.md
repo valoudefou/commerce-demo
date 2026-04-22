@@ -170,9 +170,8 @@ Category options come from:
 ### Colors
 
 Color options come from:
-- `hit.color`
-- `hit.colors`
-- fallback to `facets.color.values` if needed
+- `facets.color.values`
+- fallback to `hit.color` and `hit.colors` only if facets are missing
 
 ### Materials
 

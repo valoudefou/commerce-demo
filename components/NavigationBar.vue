@@ -193,7 +193,7 @@
                     Clear all
                   </button>
                 </div>
-                <div>
+                <div v-if="showCategoryFilter">
                   <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
                     <button
@@ -224,12 +224,9 @@
                           : 'bg-white'"
                       ></span>
                     </button>
-                    <p v-if="!categoryOptions.length" class="px-3 py-2 text-xs text-slate-500">
-                      No categories found.
-                    </p>
                   </div>
                 </div>
-                <div>
+                <div v-if="showColorFilter">
                   <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Colors</p>
                     <button
@@ -260,12 +257,9 @@
                           : 'bg-white'"
                       ></span>
                     </button>
-                    <p v-if="!colorOptions.length" class="px-4 py-2 text-sm text-slate-500">
-                      No color facets for this search.
-                    </p>
                   </div>
                 </div>
-                <div>
+                <div v-if="showMaterialFilter">
                   <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Materials</p>
                     <button
@@ -296,9 +290,39 @@
                           : 'bg-white'"
                       ></span>
                     </button>
-                    <p v-if="!materialOptions.length" class="px-4 py-2 text-sm text-slate-500">
-                      No material facets for this search.
-                    </p>
+                  </div>
+                </div>
+                <div v-if="showSizeFilter">
+                  <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sizes</p>
+                    <button
+                      v-if="selectedSizes.length"
+                      type="button"
+                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      @click="clearSizeFilter"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
+                    <button
+                      v-for="size in sizeOptions"
+                      :key="size"
+                      type="button"
+                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      :class="selectedSizes.includes(size)
+                        ? 'bg-primary-50 text-primary-700'
+                        : 'text-slate-700 hover:bg-slate-100'"
+                      @click="toggleSizeFilter(size)"
+                    >
+                      <span class="truncate">{{ size }}</span>
+                      <span
+                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
+                        :class="selectedSizes.includes(size)
+                          ? 'bg-primary-600 border-primary-600'
+                          : 'bg-white'"
+                      ></span>
+                    </button>
                   </div>
                 </div>
                 <div>
@@ -690,6 +714,9 @@ interface ApiSearchHit {
 }
 
 interface ApiFacetResponse {
+  size?: {
+    values?: [string, number][]
+  }
   color?: {
     values?: [string, number][]
   }
@@ -810,9 +837,11 @@ const searchResults = ref<SearchHit[]>([])
 const searchError = ref('')
 const isSearching = ref(false)
 const isLoadingMore = ref(false)
+const sizeOptions = ref<string[]>([])
 const colorOptions = ref<string[]>([])
 const materialOptions = ref<string[]>([])
 const categoryOptions = ref<string[]>([])
+const selectedSizes = ref<string[]>([])
 const selectedColors = ref<string[]>([])
 const selectedMaterials = ref<string[]>([])
 const selectedCategories = ref<string[]>([])
@@ -843,11 +872,16 @@ const hasCustomPriceRange = computed(
   () => selectedPriceMin.value > PRICE_SLIDER_MIN || selectedPriceMax.value < PRICE_SLIDER_MAX
 )
 const hasActiveFilters = computed(
-  () => selectedColors.value.length > 0
+  () => selectedSizes.value.length > 0
+    || selectedColors.value.length > 0
     || selectedMaterials.value.length > 0
     || selectedCategories.value.length > 0
     || hasCustomPriceRange.value
 )
+const showCategoryFilter = computed(() => categoryOptions.value.length > 0 || selectedCategories.value.length > 0)
+const showColorFilter = computed(() => colorOptions.value.length > 0 || selectedColors.value.length > 0)
+const showMaterialFilter = computed(() => materialOptions.value.length > 0 || selectedMaterials.value.length > 0)
+const showSizeFilter = computed(() => sizeOptions.value.length > 0 || selectedSizes.value.length > 0)
 const priceFillStyle = computed(() => {
   const span = PRICE_SLIDER_MAX - PRICE_SLIDER_MIN || 1
   const left = ((selectedPriceMin.value - PRICE_SLIDER_MIN) / span) * 100
@@ -1124,6 +1158,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
   console.debug('[Search] start', {
     query: trimmed,
     vendor: normalizedVendor || null,
+    sizes: selectedSizes.value,
     colors: selectedColors.value,
     materials: selectedMaterials.value,
     price: {
@@ -1140,6 +1175,11 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     url.searchParams.set('page', String(requestedPage))
     url.searchParams.set('hitsPerPage', String(SEARCH_HITS_PER_PAGE))
 
+    if (selectedSizes.value.length) {
+      for (const size of selectedSizes.value) {
+        url.searchParams.append('size', size)
+      }
+    }
     if (selectedColors.value.length) {
       for (const color of selectedColors.value) {
         url.searchParams.append('color', color)
@@ -1163,6 +1203,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     console.debug('[Search] request', {
       url: url.toString(),
       vendor: normalizedVendor || null,
+      sizes: selectedSizes.value,
       colors: selectedColors.value,
       materials: selectedMaterials.value,
       categories: selectedCategories.value,
@@ -1207,6 +1248,7 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     totalHits.value = Number.isFinite(data.totalHits) ? Number(data.totalHits) : searchResults.value.length
     console.debug('[Search] results', {
       totalHits: normalizedHits.length,
+      sizeFacetCount: data.facets?.size?.values?.length ?? 0,
       colorsFacetCount: data.facets?.color?.values?.length ?? 0,
       materialsFacetCount: data.facets?.material?.values?.length ?? 0,
       page: currentPage.value,
@@ -1215,6 +1257,30 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     })
 
     const sourceHits = shouldAppend ? searchResults.value : normalizedHits
+    const sizesFromFacets =
+      data.facets?.size?.values
+        ?.map(([label]) => label?.trim())
+        .filter((label): label is string => Boolean(label)) ?? []
+
+    const sizesFromHits = Array.from(
+      new Set(
+        sourceHits
+          .flatMap((hit) => hit.sizes.map((size) => size.trim()))
+          .filter((size): size is string => Boolean(size))
+      )
+    ).sort((a, b) => a.localeCompare(b))
+
+    const baseSizeOptions = sizesFromFacets.length > 0 ? sizesFromFacets : sizesFromHits
+    sizeOptions.value = selectedSizes.value.length
+      ? Array.from(new Set([...baseSizeOptions, ...selectedSizes.value])).sort((a, b) => a.localeCompare(b))
+      : baseSizeOptions
+    console.debug('[Search] size options', { count: sizeOptions.value.length })
+
+    const colorsFromFacets =
+      data.facets?.color?.values
+        ?.map(([label]) => label?.trim())
+        .filter((label): label is string => Boolean(label)) ?? []
+
     const colorsFromHits = Array.from(
       new Set(
         sourceHits
@@ -1223,19 +1289,10 @@ const performSearch = async (query: string, options: { page?: number; append?: b
       )
     ).sort((a, b) => a.localeCompare(b))
 
-    if (colorsFromHits.length > 0) {
-      colorOptions.value = selectedColors.value.length
-        ? Array.from(new Set([...colorsFromHits, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
-        : colorsFromHits
-    } else {
-      const colorsFromFacets =
-        data.facets?.color?.values
-          ?.map(([label]) => label?.trim())
-          .filter((label): label is string => Boolean(label)) ?? []
-      colorOptions.value = selectedColors.value.length
-        ? Array.from(new Set([...colorsFromFacets, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
-        : colorsFromFacets
-    }
+    const baseColorOptions = colorsFromFacets.length > 0 ? colorsFromFacets : colorsFromHits
+    colorOptions.value = selectedColors.value.length
+      ? Array.from(new Set([...baseColorOptions, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
+      : baseColorOptions
     console.debug('[Search] color options', { count: colorOptions.value.length })
 
     const materialsFromHits = Array.from(
@@ -1288,7 +1345,9 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     totalPages.value = 0
     totalHits.value = 0
     infiniteScrollLastPageRequested.value = -1
+    sizeOptions.value = []
     colorOptions.value = []
+    materialOptions.value = []
     categoryOptions.value = []
     clearNoResultsRecommendations()
   } finally {
@@ -1434,11 +1493,13 @@ const clearSearch = () => {
   searchResults.value = []
   searchError.value = ''
   isSearching.value = false
+  selectedSizes.value = []
   selectedColors.value = []
   selectedMaterials.value = []
   selectedCategories.value = []
   selectedPriceMin.value = PRICE_SLIDER_MIN
   selectedPriceMax.value = PRICE_SLIDER_MAX
+  sizeOptions.value = []
   colorOptions.value = []
   materialOptions.value = []
   categoryOptions.value = []
@@ -1457,8 +1518,10 @@ const closeOverlay = () => {
   searchResults.value = []
   searchError.value = ''
   isSearching.value = false
+  selectedSizes.value = []
   selectedColors.value = []
   selectedMaterials.value = []
+  sizeOptions.value = []
   colorOptions.value = []
   materialOptions.value = []
   selectedCategories.value = []
@@ -1488,6 +1551,23 @@ const toggleMaterialFilter = (material: string) => {
     next.add(normalized)
   }
   selectedMaterials.value = Array.from(next)
+
+  triggerSearchWithFilters()
+}
+
+const toggleSizeFilter = (size: string) => {
+  const normalized = size.trim()
+  if (!normalized) {
+    return
+  }
+
+  const next = new Set(selectedSizes.value)
+  if (next.has(normalized)) {
+    next.delete(normalized)
+  } else {
+    next.add(normalized)
+  }
+  selectedSizes.value = Array.from(next)
 
   triggerSearchWithFilters()
 }
@@ -1543,6 +1623,16 @@ const clearMaterialFilter = () => {
   triggerSearchWithFilters()
 }
 
+const clearSizeFilter = () => {
+  if (!selectedSizes.value.length) {
+    return
+  }
+
+  selectedSizes.value = []
+
+  triggerSearchWithFilters()
+}
+
 const clearColorFilter = () => {
   if (!selectedColors.value.length) {
     return
@@ -1558,6 +1648,7 @@ const clearAllFilters = () => {
     return
   }
 
+  selectedSizes.value = []
   selectedColors.value = []
   selectedMaterials.value = []
   selectedCategories.value = []
