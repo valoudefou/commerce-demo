@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd /opt/live-server1/demo
-          npm ci --prefer-offline
+          npm install
 
       - name: Build
         run: |
