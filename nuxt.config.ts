@@ -108,6 +108,12 @@ export default defineNuxtConfig({
         }
       ],
       script: [
+        {
+          src: 'https://demo.live-server1.com/umami/script.js',
+          defer: true,
+          'data-website-id': 'd338060c-3d76-4652-a5e0-d6e0fb89a46f',
+          'data-host-url': 'https://demo.live-server1.com/umami'
+        },
         ...(abTastyEnabled
           ? [{
             src: abTastyScriptSrc,
