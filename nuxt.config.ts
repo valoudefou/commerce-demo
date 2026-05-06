@@ -211,7 +211,7 @@ export default defineNuxtConfig({
       viewedItemsEndpoint: withRecommendationFields(recommendationEndpoints.viewed),
       homepageEndpoint: withRecommendationFields(recommendationEndpoints.homepage),
       accountId: env.NUXT_ABTASTY_ACCOUNT || '',
-      siteUrl: env.NUXT_RECOMMENDATIONS_SITE_URL || env.NUXT_PUBLIC_SITE_URL || 'https://val-commerce-demo.vercel.app',
+      siteUrl: env.NUXT_RECOMMENDATIONS_SITE_URL || env.NUXT_PUBLIC_SITE_URL || 'https://demo.live-server1.com',
       strategyNames: defaultStrategyNames,
       strategyIds: defaultStrategyIds
     },
@@ -248,7 +248,7 @@ export default defineNuxtConfig({
         envId: env.NUXT_FLAGSHIP_ENV_ID || '',
         apiKey: env.NUXT_FLAGSHIP_API_KEY || ''
       },
-      siteUrl: env.NUXT_PUBLIC_SITE_URL || 'https://val-commerce-demo.vercel.app',
+      siteUrl: env.NUXT_PUBLIC_SITE_URL || 'https://demo.live-server1.com',
       recommendations: {
         debug: env.NUXT_RECOMMENDATIONS_DEBUG || '',
         strategyNames: defaultStrategyNames,
