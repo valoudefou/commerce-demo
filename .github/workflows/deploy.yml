@@ -1,0 +1,24 @@
+name: Deploy to live-server1
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            cd /opt/live-server1/demo
+            git pull origin main
+            npm ci --prefer-offline
+            npm run build
+            sudo systemctl restart demo-live-server1
+            echo "Deploy complete"
