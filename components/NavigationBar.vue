@@ -802,7 +802,7 @@ const checkoutHref = computed(() => withVendorPrefix('/checkout'))
 const navigation = computed<NavigationItem[]>(() => [
   { label: 'Home', href: withVendorPrefix('/') },
   { label: 'Categories', href: withVendorPrefix('/categories') },
-  { label: 'Valentines', href: withVendorPrefix('/valentines-day'), icon: HeartIcon }
+  { label: 'Valentine', href: withVendorPrefix('/valentines-day'), icon: HeartIcon }
 ])
 
 const route = useRoute()
