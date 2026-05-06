@@ -6,19 +6,22 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ubuntu
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            set -e
-            cd /opt/live-server1/demo
-            git pull origin main
-            npm ci --prefer-offline
-            npm run build
-            sudo systemctl restart demo-live-server1
-            echo "Deploy complete"
+      - name: Pull latest code
+        run: |
+          cd /opt/live-server1/demo
+          git pull origin main
+
+      - name: Install dependencies
+        run: |
+          cd /opt/live-server1/demo
+          npm ci --prefer-offline
+
+      - name: Build
+        run: |
+          cd /opt/live-server1/demo
+          npm run build
+
+      - name: Restart service
+        run: sudo systemctl restart demo-live-server1
