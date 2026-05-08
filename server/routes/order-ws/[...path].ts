@@ -4,7 +4,9 @@ const upstreams = new WeakMap<object, WsClient>()
 
 export default defineWebSocketHandler({
   open(peer) {
-    const suffix = (peer.request?.url ?? '').replace(/^\/order-ws/, '') || '/orders'
+    const raw = peer.request?.url ?? ''
+    const pathname = raw.startsWith('http') ? new URL(raw).pathname : raw
+    const suffix = pathname.replace(/^\/order-ws/, '') || '/orders'
     const upstream = new WsClient(`ws://127.0.0.1:3003/ws${suffix}`)
     upstreams.set(peer, upstream)
 
