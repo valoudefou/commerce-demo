@@ -5,8 +5,6 @@ import type { H3Event } from 'h3'
 import type { Product } from '@/types/product'
 import { fetchProducts, findProductById } from '@/server/utils/products'
 import { getSelectedVendor } from '@/server/utils/vendors'
-import { flagshipLogStore } from '@/utils/flagship/logStore'
-import type { FlagshipLogLevel } from '@/utils/flagship/logStore'
 
 type RawRecommendation = {
   id?: string | number
@@ -58,23 +56,6 @@ type RecommendationFilter = {
 
 type StrategyNameMap = Record<RecommendationFilter['field'], string>
 
-const logRecommendationEvent = (
-  level: FlagshipLogLevel,
-  message: string,
-  payload?: Record<string, unknown>
-) => {
-  try {
-    flagshipLogStore.addLog({
-      timestamp: new Date().toISOString(),
-      level,
-      tag: 'recommendations',
-      message,
-      ...payload
-    })
-  } catch (error) {
-    console.error('Failed to record recommendation log', error)
-  }
-}
 
 const extractRecommendationId = (endpoint?: string | null) => {
   if (!endpoint) return null
@@ -647,14 +628,6 @@ export const fetchRecommendations = async (
 	      field: strategyField,
 	      value: activeFilter?.value ?? filter?.value
 	    })
-	    logRecommendationEvent('INFO', 'Fetching AB Tasty recommendations feed', {
-	      endpoint: requestUrl,
-	      field: strategyField,
-	      value: activeFilter?.value ?? filter?.value,
-	      recommendationName,
-	      recommendationId
-	    })
-
 	    const fetchResponse = async (url: string) =>
 	      await $fetch<{ name?: string; items?: RawRecommendation[] }>(url, {
 	        headers: {
@@ -730,15 +703,6 @@ export const fetchRecommendations = async (
       )
 
     const resolvedTitle = response.name?.trim() || recommendationName
-    logRecommendationEvent('INFO', 'Recommendations feed loaded', {
-      field: strategyField,
-      endpoint: requestUrl,
-      items: normalizedItems.length,
-      title: resolvedTitle,
-      recommendationName: resolvedTitle,
-      recommendationId
-    })
-
     return {
       title: resolvedTitle,
       items: normalizedItems
@@ -810,16 +774,6 @@ export const fetchRecommendations = async (
 
   if (shouldRetryWithoutCartContext) {
     console.warn('Cart recommendation request failed, retrying without cart context')
-    logRecommendationEvent('WARNING', 'Cart recommendation request failed with context, retrying', {
-      endpoint: lastRequestUrl,
-      statusCode,
-      field: filter?.field,
-      categories: filter?.categoriesInCart,
-      addedToCartProductId: filter?.addedToCartProductId,
-      recommendationName: failedRecommendationName,
-      recommendationId: failedRecommendationId
-    })
-
     return await performFetch({
       ...filter,
       categoriesInCart: undefined,
@@ -829,14 +783,6 @@ export const fetchRecommendations = async (
 
     if (statusCode && statusCode >= 400) {
       console.error('Recommendations unavailable, returning empty set', error)
-      logRecommendationEvent('ERROR', 'Recommendations request failed', {
-        endpoint: lastRequestUrl,
-        statusCode,
-        field: filter?.field,
-        error: error instanceof Error ? error.message : String(error),
-        recommendationName: failedRecommendationName,
-        recommendationId: failedRecommendationId
-      })
       return {
         title: resolveStrategyTitle(filter?.field, strategyNames),
         items: []
@@ -844,13 +790,6 @@ export const fetchRecommendations = async (
     }
 
     console.error('Failed to load recommendations, returning empty set', error)
-    logRecommendationEvent('ERROR', 'Recommendations request failed', {
-      endpoint: lastRequestUrl,
-      field: filter?.field,
-      error: error instanceof Error ? error.message : String(error),
-      recommendationName: failedRecommendationName,
-      recommendationId: failedRecommendationId
-    })
     return {
       title: resolveStrategyTitle(filter?.field, strategyNames),
       items: []
@@ -908,14 +847,6 @@ export const fetchSearchResultsRecommendations = async (
     ...baseVariables,
     search_results: coerceToVariableIds(searchResultIds)
   })
-
-	  logRecommendationEvent('INFO', 'Fetching AB Tasty recommendations feed (search_results)', {
-	    endpoint: requestUrl,
-	    field: 'search_results',
-	    placementId,
-	    vendor: selectedVendor || null,
-	    search_results: searchResultIds.slice(0, 50)
-	  })
 
 	  const fetchResponse = async (url: string) =>
 	    await $fetch<{ name?: string; items?: RawRecommendation[] }>(url, {

@@ -256,13 +256,8 @@
 </template>
 
 <script setup lang="ts">
-import { EventCategory, HitType, type Visitor } from '@flagship.io/js-sdk'
 import { ArrowLeftIcon, CheckCircleIcon, ShoppingCartIcon } from '@heroicons/vue/24/solid'
 import RecommendationsCarousel from '@/components/RecommendationsCarousel.vue'
-// Client-side Flagship helper mirrors the server bootstrap so the SDK picked up during SSR
-// is re-used in the browser with identical runtime config and logging behaviour.
-import { initializeFlagship, logFlagExposureToLooker } from '@/utils/flagship'
-import { flagshipLogStore } from '@/utils/flagship/logStore'
 import type { Product } from '@/types/product'
 
 const route = useRoute()
@@ -271,11 +266,6 @@ const { formatCurrency } = useSiteCurrency()
 const notifications = useNotifications()
 const { findById } = useProducts()
 const { viewedProducts, addViewedProduct } = useViewedProducts()
-
-const { data: applePayFeature } = await useFetch<{ enabled: boolean }>('/api/features/apple-pay', {
-  server: true,
-  default: () => ({ enabled: false })
-})
 
 const { data: productData, pending: productLoading, error: productError } = await useAsyncData<Product>(
   () => `product-${route.params.id}`,
@@ -305,10 +295,7 @@ const showDiscount = computed(() => {
   return beforePrice.value > product.value.price
 })
 
-// applePayEnabled starts with the server-evaluated flag so SSR HTML and hydration match;
-// subsequent client checks overwrite it if the visitor’s decision changes.
-const applePayEnabled = ref(Boolean(applePayFeature.value?.enabled))
-const flagshipVisitor = ref<Visitor | null>(null)
+const applePayEnabled = ref(false)
 const viewedProductIds = viewedProducts
 const cartProductIds = computed(() => cart.items.value.map((item) => item.id))
 const selectedSize = ref<string | null>(null)
@@ -351,87 +338,8 @@ const ensureSizeSelected = () => {
   return false
 }
 
-const logTimestamp = () =>
-  new Date().toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  })
-
-const runFlagship = async () => {
-  if (!import.meta.client) return
-
-  try {
-    const visitor = await initializeFlagship({
-      // Use a stable slug-based visitor identifier when available so server & client requests
-      // address the same Flagship profile; fall back to a guest for products without a slug.
-      visitorId: crypto.randomUUID(),
-      context: {
-        // Flagship context travels with every evaluation, allowing targeting rules
-        // (e.g. "returning" customers) to remain consistent between SSR and the browser.
-        status: 'returning',
-        system: 'ios'
-      }
-    })
-
-    // paymentFeature1Click toggles whether the "Buy with Apple Pay" CTA is presented.
-    // Flagship serialises flag values as strings, so we normalise the response to a boolean.
-    const flag = visitor.getFlag('paymentFeature1Click')
-    const rawValue = flag.getValue('false')
-    const flagEnabled =
-      typeof rawValue === 'string' ? rawValue.trim().toLowerCase() === 'true' : Boolean(rawValue)
-
-    // The Apple Pay button is driven entirely by this ref; toggling it reacts the UI instantly
-    // without reloading the page.
-    applePayEnabled.value = flagEnabled
-    flagshipVisitor.value = visitor
-
-    // Capture Looker-style exposure logs (including metadata like variation name) so the
-    // "L" panel reflects the exact payload we would send to Looker.
-      logFlagExposureToLooker(
-      visitor.getFlags(),
-      {
-        info: (msg, meta) => console.info(msg, meta)
-      },
-      {
-        visitorId: visitor.visitorId,
-        anonymousId: visitor.anonymousId ?? undefined,
-        extraProps: { page: 'product', productSlug: product.value?.slug }
-      }
-    )
-
-    console.log('Flagship paymentFeature1Click flag', {
-      visitorId: visitor.visitorId,
-      rawValue,
-      enabled: flagEnabled
-    })
-
-    flagshipLogStore.addLog({
-      timestamp: logTimestamp(),
-      level: 'INFO',
-      tag: 'flagship-client',
-      message: `paymentFeature1Click evaluated to ${flagEnabled ? 'true' : 'false'}`,
-      visitorId: visitor.visitorId,
-      rawValue,
-      enabled: flagEnabled
-    })
-  } catch (error) {
-    console.error('Failed to evaluate Flagship paymentFeature1Click flag', error)
-
-    flagshipLogStore.addLog({
-      timestamp: logTimestamp(),
-      level: 'ERROR',
-      tag: 'flagship-client',
-      message: 'Failed to evaluate paymentFeature1Click flag',
-      error: error instanceof Error ? error.message : String(error)
-    })
-  }
-}
-
 if (import.meta.client) {
   onMounted(() => {
-    runFlagship()
     if (product.value) {
       addViewedProduct(product.value.id)
     }
@@ -445,54 +353,7 @@ const addToCart = () => {
   cart.addItem(product.value, 1, selectedSize.value ?? undefined)
 }
 
-const trackApplePayClick = async () => {
-  if (!import.meta.client) return
-
-  const visitor = flagshipVisitor.value
-
-  if (!visitor) {
-    flagshipLogStore.addLog({
-      timestamp: logTimestamp(),
-      level: 'WARNING',
-      tag: 'flagship-client',
-      message: 'Skipped Apple Pay click tracking because Flagship visitor is unavailable'
-    })
-    return
-  }
-const hit = HitType.EVENT;
-  try {
-    await visitor.sendHit({
-      type: HitType.EVENT,
-      category: EventCategory.USER_ENGAGEMENT,
-      action: 'Click Apple Pay',
-      label: product.value?.slug ?? '',
-      value: 1
-    })
-
-    flagshipLogStore.addLog({
-      timestamp: logTimestamp(),
-      level: 'INFO',
-      tag: 'flagship-client',
-      message: 'Tracked Apple Pay click hit',
-      action: 'Click Apple Pay',
-      label: product.value?.slug ?? ''
-    })
-  } catch (error) {
-    console.error('Failed to send Flagship Apple Pay click hit', error)
-
-    flagshipLogStore.addLog({
-      timestamp: logTimestamp(),
-      level: 'ERROR',
-      tag: 'flagship-client',
-      message: 'Failed to track Apple Pay click hit',
-      error: error instanceof Error ? error.message : String(error)
-    })
-  }
-}
-
 const beginApplePay = async () => {
-  await trackApplePayClick()
-
   if (!applePayEnabled.value) {
     notifications.show({
       title: 'Apple Pay unavailable',
