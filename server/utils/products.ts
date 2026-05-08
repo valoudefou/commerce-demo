@@ -479,7 +479,7 @@ const fetchRemoteProducts = async (
         response = await withTimeout(
           fetchUpstreamJson<RemoteResponse | RemoteProduct[]>(
             base,
-            vendorId ? `/vendors/${encodeURIComponent(vendorId)}/products` : '/products',
+            vendorId ? `vendors/${encodeURIComponent(vendorId)}/products` : 'products',
             {
               params: {
                 ...params,
@@ -654,8 +654,8 @@ export const findProductById = async (id: string | number, event?: H3Event): Pro
     const response = await fetchUpstreamJson<RemoteProduct>(
       base,
       normalizedVendor
-        ? `/vendors/${encodeURIComponent(normalizedVendor)}/products/${encodeURIComponent(targetId)}`
-        : `/products/${encodeURIComponent(targetId)}`,
+        ? `vendors/${encodeURIComponent(normalizedVendor)}/products/${encodeURIComponent(targetId)}`
+        : `products/${encodeURIComponent(targetId)}`,
       { params: { includeRaw: 'true' } }
     )
     return normalizeRemoteProduct(response)

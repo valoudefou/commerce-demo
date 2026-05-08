@@ -169,7 +169,7 @@ export default defineEventHandler(async (event) => {
     try {
       response = await fetchUpstreamJson<RemotePagedResponse>(
         base,
-        normalizedVendor ? `/vendors/${encodeURIComponent(normalizedVendor)}/products` : '/products',
+        normalizedVendor ? `vendors/${encodeURIComponent(normalizedVendor)}/products` : 'products',
         { params }
       )
       lastError = null

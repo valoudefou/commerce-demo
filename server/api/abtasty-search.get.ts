@@ -248,7 +248,7 @@ export default defineEventHandler(async (event) => {
       try {
         const remote = await fetchUpstreamJson<RemotePagedResponse>(
           base,
-          `/vendors/${encodeURIComponent(normalizedVendor)}/products`,
+          `vendors/${encodeURIComponent(normalizedVendor)}/products`,
           {
             params: {
               limit: Number.isFinite(requestedHitsPerPage) && requestedHitsPerPage > 0 ? requestedHitsPerPage : 24,
