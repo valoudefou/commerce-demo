@@ -127,7 +127,7 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
   routeRules: {
     // Proxy checkout API calls server-side to the local checkout service.
-    '/checkout-api/**': { proxy: 'http://192.168.1.20:3002/**' },
+    '/checkout-api/**': { proxy: 'http://127.0.0.1:3002/**' },
     // Proxy receipt API calls server-side to the local receipt service.
     '/receipt-api/**': { proxy: 'http://127.0.0.1:8082/**' },
     // Proxy email/newsletter API calls server-side to the local email service.
