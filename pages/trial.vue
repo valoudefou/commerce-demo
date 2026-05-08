@@ -269,7 +269,8 @@ const selectVendor = async (vendorId: string) => {
     }
   } catch (error) {
     console.error('Failed to select vendor', error)
-    const errorCode = (error as { data?: { error?: string } })?.data?.error
+    const errorData = (error as { data?: { data?: { error?: string }; error?: string } })?.data
+    const errorCode = errorData?.data?.error ?? errorData?.error
     vendorError.value = errorCode === 'invalid_vendor' ? 'No catalog found' : 'Unable to save selection'
   } finally {
     pendingVendorId.value = ''
