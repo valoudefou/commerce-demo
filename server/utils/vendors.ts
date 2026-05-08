@@ -68,7 +68,7 @@ export const fetchVendors = async (options: { fresh?: boolean } = {}): Promise<V
   const base = getApiBase()
 
   try {
-    const response = await fetchUpstreamJson(`${base}`, '/vendors', { params: { limit: 50 } })
+    const response = await fetchUpstreamJson(`${base}`, 'vendors', { params: { limit: 50 } })
     const vendors = normalizeVendors(response)
     if (vendors.length > 0) {
       cached = { vendors, fetchedAt: now }
