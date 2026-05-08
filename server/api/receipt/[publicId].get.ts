@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const upstreamUrl = new URL(
-    `/receipt/${encodeURIComponent(publicId)}`,
+    `receipt/${encodeURIComponent(publicId)}`,
     base.endsWith('/') ? base : `${base}/`
   ).toString()
 
