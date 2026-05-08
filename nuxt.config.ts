@@ -130,6 +130,8 @@ export default defineNuxtConfig({
     '/checkout-api/**': { proxy: 'http://192.168.1.20:3002/**' },
     // Proxy receipt API calls server-side to the local receipt service.
     '/receipt-api/**': { proxy: 'http://127.0.0.1:8082/**' },
+    // Proxy email/newsletter API calls server-side to the local email service.
+    '/email-api/**': { proxy: 'http://127.0.0.1:3002/**' },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -239,6 +241,10 @@ export default defineNuxtConfig({
         || env.NUXT_PUBLIC_API_BASE
         || env.NUXT_API_BASE
         || 'https://api.live-server1.com',
+      emailApiBase:
+        env.NUXT_PUBLIC_EMAIL_API_BASE
+        || env.NUXT_EMAIL_API_BASE
+        || 'https://email.live-server1.com',
       productsApiBase:
         env.NUXT_PRODUCTS_API_BASE
         || env.NUXT_PUBLIC_API_BASE
