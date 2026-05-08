@@ -132,6 +132,12 @@ export default defineNuxtConfig({
     '/receipt-api/**': { proxy: 'http://127.0.0.1:8082/**' },
     // Proxy email/newsletter API calls server-side to the local email service.
     '/email-api/**': { proxy: 'http://127.0.0.1:3002/**' },
+    // Proxy order API calls server-side to the local order service.
+    '/order-api/**': { proxy: 'http://127.0.0.1:3002/**' },
+    // Proxy order WebSocket connections server-side (WS service sits on port 3003 under /ws/).
+    '/order-ws/**': { proxy: 'http://127.0.0.1:3003/ws/**' },
+    // Proxy products/store API calls server-side to the local API service.
+    '/store-api/**': { proxy: 'http://127.0.0.1:3001/**' },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -225,8 +231,14 @@ export default defineNuxtConfig({
     public: {
       companyName: 'Commerce Demo',
       supportEmail: 'hello@commerce.demo',
-      ordersApiBase: 'https://order.live-server1.com',
-      ordersWsBase: 'wss://order.live-server1.com/ws/orders',
+      ordersApiBase:
+        env.NUXT_PUBLIC_ORDERS_API_BASE
+        || env.NUXT_ORDERS_API_BASE
+        || 'https://order.live-server1.com',
+      ordersWsBase:
+        env.NUXT_PUBLIC_ORDERS_WS_BASE
+        || env.NUXT_ORDERS_WS_BASE
+        || 'wss://order.live-server1.com/ws/orders',
       receiptApiBase:
         env.NUXT_PUBLIC_RECEIPT_API_BASE
         || env.NUXT_RECEIPT_API_BASE
