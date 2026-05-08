@@ -29,8 +29,11 @@ export const subscribeNewsletter = async (
     }
   }
 
+  const config = useRuntimeConfig()
+  const emailBase = String((config.public as Record<string, unknown>).emailApiBase || 'https://email.live-server1.com').replace(/\/$/, '')
+
   try {
-    const response = await fetch('https://order.live-server1.com/orders/newsletter/subscribe', {
+    const response = await fetch(`${emailBase}/newsletter/subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

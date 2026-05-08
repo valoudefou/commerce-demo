@@ -22,6 +22,7 @@ jobs:
         env:
           NUXT_PUBLIC_CHECKOUTS_API_BASE: https://demo.live-server1.com/checkout-api
           NUXT_PUBLIC_RECEIPT_API_BASE: https://demo.live-server1.com/receipt-api
+          NUXT_PUBLIC_EMAIL_API_BASE: https://demo.live-server1.com/email-api
         run: |
           cd /opt/live-server1/demo
           npm run build
