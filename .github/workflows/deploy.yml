@@ -19,6 +19,8 @@ jobs:
           npm install
 
       - name: Build
+        env:
+          NUXT_PUBLIC_CHECKOUTS_API_BASE: https://demo.live-server1.com/checkout-api
         run: |
           cd /opt/live-server1/demo
           npm run build

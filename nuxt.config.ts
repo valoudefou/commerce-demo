@@ -126,6 +126,9 @@ export default defineNuxtConfig({
   css: ['@/assets/css/tailwind.css'],
   modules: ['@nuxtjs/tailwindcss'],
   routeRules: {
+    // Proxy checkout API calls server-side to the local checkout service.
+    '/checkout-api/**': { proxy: 'http://192.168.1.20:3002/**' },
+
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
     '/products/**': { swr: 300 },
