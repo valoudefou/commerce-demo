@@ -1,10 +1,12 @@
 import { WebSocket as WsClient } from 'ws'
 
+const upstreams = new WeakMap<object, WsClient>()
+
 export default defineWebSocketHandler({
   open(peer) {
     const suffix = (peer.request?.url ?? '').replace(/^\/order-ws/, '') || '/orders'
     const upstream = new WsClient(`ws://127.0.0.1:3003/ws${suffix}`)
-    peer.ctx.upstream = upstream
+    upstreams.set(peer, upstream)
 
     upstream.on('message', (data: Buffer | string) => {
       peer.send(Buffer.isBuffer(data) ? data : String(data))
@@ -20,21 +22,22 @@ export default defineWebSocketHandler({
   },
 
   message(peer, message) {
-    const upstream = peer.ctx.upstream as WsClient
+    const upstream = upstreams.get(peer)
     if (upstream?.readyState === WsClient.OPEN) {
-      upstream.send(message.rawData ?? message.text())
+      upstream.send(message.text())
     }
   },
 
   close(peer, details) {
-    const upstream = peer.ctx.upstream as WsClient
+    const upstream = upstreams.get(peer)
     if (upstream && upstream.readyState < 2) {
       upstream.close(details?.code ?? 1000, details?.reason)
     }
+    upstreams.delete(peer)
   },
 
   error(peer) {
-    const upstream = peer.ctx.upstream as WsClient
+    const upstream = upstreams.get(peer)
     if (upstream && upstream.readyState < 2) {
       upstream.close(1011, 'Client error')
     }
