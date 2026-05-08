@@ -204,7 +204,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { flagshipLogStore, type FlagshipLogLevel } from '@/utils/flagship/logStore'
 import type { Product } from '@/types/product'
 import { type RecommendationParams, useRecommendations } from '@/composables/useRecommendations'
 
@@ -250,20 +249,6 @@ const props = withDefaults(defineProps<{
 
 const route = useRoute()
 const activeVendor = useState<string>('active-vendor', () => '')
-const logClientRecommendationEvent = (
-  level: FlagshipLogLevel,
-  message: string,
-  payload?: Record<string, unknown>
-) => {
-  flagshipLogStore.addLog({
-    timestamp: new Date().toISOString(),
-    level,
-    tag: 'recommendations',
-    message,
-    ...payload
-  })
-}
-
 const runtimeConfig = useRuntimeConfig()
 const strategyNames = runtimeConfig.public?.recommendations?.strategyNames as
   | Partial<Record<RecommendationField, string>>
@@ -422,18 +407,6 @@ const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
 const { formatCurrency } = useSiteCurrency()
 
-const hydratedLogKey = ref<string | null>(null)
-const logRecommendationsEvent = (key: string, count: number) => {
-  if (!import.meta.client || hydratedLogKey.value === key) return
-  logClientRecommendationEvent('INFO', 'Recommendations loaded', {
-    Variables: key,
-    count,
-    recommendationName: heading.value,
-    recommendationId: placementId.value || getStrategyId(activeFilterField.value)
-  })
-  hydratedLogKey.value = key
-}
-
 if (import.meta.server) {
   await getRecommendations(recommendationParams.value, {
     reason: 'init',
@@ -563,14 +536,6 @@ watch(
     })
   },
   { immediate: import.meta.client }
-)
-
-watch(
-  () => recommendationState.value.updatedAt,
-  (updatedAt) => {
-    if (!updatedAt || !hasRecommendations.value) return
-    logRecommendationsEvent(recommendationKey.value, recommendations.value.length)
-  }
 )
 
 const hasInitialized = ref(false)

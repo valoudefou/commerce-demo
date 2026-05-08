@@ -202,10 +202,6 @@ export default defineNuxtConfig({
       || env.NUXT_PUBLIC_RECEIPT_API_BASE
       || env.NUXT_RECEIPT_BASE
       || 'https://receipt.live-server1.com',
-    flagship: {
-      envId: env.NUXT_FLAGSHIP_ENV_ID || '',
-      apiKey: env.NUXT_FLAGSHIP_API_KEY || ''
-    },
     getAddress: {
       apiKey: env.NUXT_GETADDRESS_KEY || ''
     },
@@ -265,10 +261,6 @@ export default defineNuxtConfig({
         || env.NUXT_PRODUCTS_VENDOR_ID
         || 'karkkainen',
       productsDisableRemote: env.NUXT_PRODUCTS_DISABLE_REMOTE === 'true',
-      flagship: {
-        envId: env.NUXT_FLAGSHIP_ENV_ID || '',
-        apiKey: env.NUXT_FLAGSHIP_API_KEY || ''
-      },
       siteUrl: env.NUXT_PUBLIC_SITE_URL || 'https://demo.live-server1.com',
       recommendations: {
         debug: env.NUXT_RECOMMENDATIONS_DEBUG || '',
