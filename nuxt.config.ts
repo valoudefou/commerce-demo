@@ -134,8 +134,6 @@ export default defineNuxtConfig({
     '/email-api/**': { proxy: 'http://127.0.0.1:3002/**' },
     // Proxy order API calls server-side to the local order service.
     '/order-api/**': { proxy: 'http://127.0.0.1:3002/**' },
-    // Proxy order WebSocket connections server-side (WS service sits on port 3003 under /ws/).
-    '/order-ws/**': { proxy: 'http://127.0.0.1:3003/ws/**' },
     // Proxy products/store API calls server-side to the local API service.
     '/store-api/**': { proxy: 'http://127.0.0.1:3001/**' },
 
@@ -283,7 +281,10 @@ export default defineNuxtConfig({
     }
   },
   nitro: {
-    compatibilityDate: '2026-02-04'
+    compatibilityDate: '2026-02-04',
+    experimental: {
+      websocket: true
+    }
   },
   vite: {
     resolve: {
