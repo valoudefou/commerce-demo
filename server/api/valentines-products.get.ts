@@ -59,7 +59,7 @@ const hasGiftCategory = (product: RemoteProduct) => {
 
 const getApiConfig = async (event: H3Event) => {
   const config = useRuntimeConfig()
-  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://api.live-server1.com'
+  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://demo.live-server1.com/store-api'
   const base = baseRaw.replace(/\/+$/, '')
   const vendorId = await getSelectedVendor(event)
   return { base, vendorId }

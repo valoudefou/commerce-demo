@@ -127,15 +127,15 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
   routeRules: {
     // Proxy checkout API calls server-side to the local checkout service.
-    '/checkout-api/**': { proxy: 'http://127.0.0.1:3002/**' },
+    '/checkout-api/**': { proxy: `${process.env.NUXT_CHECKOUT_API_TARGET || 'http://127.0.0.1:3002'}/**` },
     // Proxy receipt API calls server-side to the local receipt service.
-    '/receipt-api/**': { proxy: 'http://127.0.0.1:8082/**' },
+    '/receipt-api/**': { proxy: `${process.env.NUXT_RECEIPT_API_TARGET || 'http://127.0.0.1:8082'}/**` },
     // Proxy email/newsletter API calls server-side to the local email service.
-    '/email-api/**': { proxy: 'http://127.0.0.1:3002/**' },
+    '/email-api/**': { proxy: `${process.env.NUXT_EMAIL_API_TARGET || 'http://127.0.0.1:3002'}/**` },
     // Proxy order API calls server-side to the local order service.
-    '/order-api/**': { proxy: 'http://127.0.0.1:3002/**' },
+    '/order-api/**': { proxy: `${process.env.NUXT_ORDER_API_TARGET || 'http://127.0.0.1:3002'}/**` },
     // Proxy products/store API calls server-side to the local API service.
-    '/store-api/**': { proxy: 'http://127.0.0.1:3001/**' },
+    '/store-api/**': { proxy: `${process.env.NUXT_STORE_API_TARGET || 'http://127.0.0.1:3001'}/**` },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -201,7 +201,7 @@ export default defineNuxtConfig({
       env.NUXT_RECEIPT_API_BASE
       || env.NUXT_PUBLIC_RECEIPT_API_BASE
       || env.NUXT_RECEIPT_BASE
-      || 'https://receipt.live-server1.com',
+      || 'https://demo.live-server1.com/receipt-api',
     getAddress: {
       apiKey: env.NUXT_GETADDRESS_KEY || ''
     },
@@ -228,34 +228,31 @@ export default defineNuxtConfig({
       ordersApiBase:
         env.NUXT_PUBLIC_ORDERS_API_BASE
         || env.NUXT_ORDERS_API_BASE
-        || 'https://order.live-server1.com',
+        || 'https://demo.live-server1.com/order-api',
       ordersWsBase:
         env.NUXT_PUBLIC_ORDERS_WS_BASE
         || env.NUXT_ORDERS_WS_BASE
-        || 'wss://order.live-server1.com/ws/orders',
+        || 'wss://demo.live-server1.com/order-ws/orders',
       receiptApiBase:
         env.NUXT_PUBLIC_RECEIPT_API_BASE
         || env.NUXT_RECEIPT_API_BASE
-        || 'https://receipt.live-server1.com',
+        || 'https://demo.live-server1.com/receipt-api',
       apiBase: env.NUXT_PUBLIC_API_BASE || '',
       // Checkout lifecycle (start/abandon) endpoint. Set this to your Java service base URL if needed.
       // Example: NUXT_PUBLIC_CHECKOUTS_API_BASE="https://checkout-java.yourdomain.com"
       checkoutsApiBase:
         env.NUXT_PUBLIC_CHECKOUTS_API_BASE
         || env.NUXT_CHECKOUTS_API_BASE
-        || 'https://order.live-server1.com'
-        || env.NUXT_PUBLIC_API_BASE
-        || env.NUXT_API_BASE
-        || 'https://api.live-server1.com',
+        || 'https://demo.live-server1.com/checkout-api',
       emailApiBase:
         env.NUXT_PUBLIC_EMAIL_API_BASE
         || env.NUXT_EMAIL_API_BASE
-        || 'https://email.live-server1.com',
+        || 'https://demo.live-server1.com/email-api',
       productsApiBase:
         env.NUXT_PRODUCTS_API_BASE
         || env.NUXT_PUBLIC_API_BASE
         || env.NUXT_API_BASE
-        || 'https://api.live-server1.com',
+        || 'https://demo.live-server1.com/store-api',
       productsVendorId:
         env.NUXT_PUBLIC_PRODUCTS_VENDOR_ID
         || env.NUXT_PRODUCTS_VENDOR_ID

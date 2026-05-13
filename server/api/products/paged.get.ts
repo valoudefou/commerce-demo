@@ -119,7 +119,7 @@ export default defineEventHandler(async (event) => {
     : page
 
   const config = useRuntimeConfig()
-  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://api.live-server1.com'
+  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://demo.live-server1.com/store-api'
   const base = baseRaw.replace(/\/+$/, '')
   const disableRemote = Boolean(config.public?.productsDisableRemote)
   const vendorId = vendorIdFromQuery || (await getSelectedVendor(event))
