@@ -770,8 +770,7 @@ interface NoResultsRecommendationItem {
 }
 
 const SEARCH_ENDPOINT = '/api/abtasty-search'
-const AUTOCOMPLETE_ENDPOINT = 'https://search-api.abtasty.com/autocomplete'
-const AUTOCOMPLETE_CLIENT_ID = '47c5c9b4ee0a19c9859f47734c1e8200'
+const AUTOCOMPLETE_ENDPOINT = '/autocomplete-api/autocomplete'
 const AUTOCOMPLETE_STORAGE_KEY = 'header-search-autocomplete-suggestions'
 const FALLBACK_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
 const PRICE_SLIDER_MIN = 0
@@ -1776,8 +1775,7 @@ const performAutocomplete = async (query: string) => {
   }
 
   try {
-    const url = new URL(AUTOCOMPLETE_ENDPOINT)
-    url.searchParams.set('client_id', AUTOCOMPLETE_CLIENT_ID)
+    const url = new URL(AUTOCOMPLETE_ENDPOINT, window.location.origin)
     url.searchParams.set('query', trimmed)
     url.searchParams.set('hits_per_page', '6')
 

@@ -138,6 +138,8 @@ export default defineNuxtConfig({
     '/store-api/**': { proxy: `${process.env.NUXT_STORE_API_TARGET || 'http://127.0.0.1:3001'}/**` },
     // Proxy search-api calls server-side to the haproxy LB (.53 + .20 search-api).
     '/search-api/**': { proxy: `${process.env.NUXT_SEARCH_API_TARGET || 'http://127.0.0.1:9010'}/**` },
+    // Proxy autocomplete-api calls to the haproxy LB (.53 + .20 autocomplete service).
+    '/autocomplete-api/**': { proxy: `${process.env.NUXT_AUTOCOMPLETE_API_TARGET || 'http://127.0.0.1:9015'}/**` },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -259,6 +261,10 @@ export default defineNuxtConfig({
         env.NUXT_PUBLIC_SEARCH_API_BASE
         || env.NUXT_SEARCH_API_BASE
         || 'https://demo.live-server1.com/search-api',
+      autocompleteApiBase:
+        env.NUXT_PUBLIC_AUTOCOMPLETE_API_BASE
+        || env.NUXT_AUTOCOMPLETE_API_BASE
+        || 'https://demo.live-server1.com/autocomplete-api',
       productsVendorId:
         env.NUXT_PUBLIC_PRODUCTS_VENDOR_ID
         || env.NUXT_PRODUCTS_VENDOR_ID
