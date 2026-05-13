@@ -54,7 +54,7 @@ export type RemoteResponse = {
   next_cursor?: string | null
 }
 
-const DEFAULT_API_BASE = 'https://api.live-server1.com'
+const DEFAULT_API_BASE = 'https://demo.live-server1.com/store-api'
 const CACHE_TTL = 1000 * 60 * 5 // 5 minutes
 const CACHE_VERSION = 1
 const CACHE_FILE = process.env.VERCEL

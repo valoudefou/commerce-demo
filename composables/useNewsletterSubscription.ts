@@ -30,7 +30,7 @@ export const subscribeNewsletter = async (
   }
 
   const config = useRuntimeConfig()
-  const emailBase = String((config.public as Record<string, unknown>).emailApiBase || 'https://email.live-server1.com').replace(/\/$/, '')
+  const emailBase = String((config.public as Record<string, unknown>).emailApiBase || 'https://demo.live-server1.com/email-api').replace(/\/$/, '')
 
   try {
     const response = await fetch(`${emailBase}/newsletter/subscribe`, {

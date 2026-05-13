@@ -14,7 +14,7 @@ const handler: EventHandler = defineEventHandler(async (event: H3Event) => {
     (typeof publicConfig?.checkoutsApiBase === 'string' && publicConfig.checkoutsApiBase.trim())
     || (typeof publicConfig?.ordersApiBase === 'string' && publicConfig.ordersApiBase.trim())
     || (typeof publicConfig?.productsApiBase === 'string' && publicConfig.productsApiBase.trim())
-    || 'https://api.live-server1.com'
+    || 'https://demo.live-server1.com/store-api'
 
   const checkoutId = String(getRouterParam(event, 'checkoutId') || '').trim()
   const token = String(getQuery(event).token || '').trim()

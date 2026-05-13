@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
     (typeof publicConfig?.checkoutsApiBase === 'string' && publicConfig.checkoutsApiBase.trim())
     || (typeof publicConfig?.ordersApiBase === 'string' && publicConfig.ordersApiBase.trim())
     || (typeof publicConfig?.productsApiBase === 'string' && publicConfig.productsApiBase.trim())
-    || 'https://api.live-server1.com'
+    || 'https://demo.live-server1.com/store-api'
 
   try {
     const body = await readBody<unknown>(event).catch(() => undefined)

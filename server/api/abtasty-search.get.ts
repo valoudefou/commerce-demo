@@ -241,7 +241,7 @@ export default defineEventHandler(async (event) => {
 
     if (normalizedVendor && hitCount === 0) {
       const config = useRuntimeConfig()
-      const baseRaw = config.public?.productsApiBase || config.public?.apiBase || 'https://api.live-server1.com'
+      const baseRaw = config.public?.productsApiBase || config.public?.apiBase || 'https://demo.live-server1.com/store-api'
       const base = String(baseRaw).replace(/\/+$/, '')
 
       type RemotePagedResponse = RemoteResponse & { next_cursor?: string; nextCursor?: string }

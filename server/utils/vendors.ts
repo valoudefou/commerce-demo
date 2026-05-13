@@ -23,7 +23,7 @@ let cached: VendorCache | null = null
 
 const getApiBase = () => {
   const config = useRuntimeConfig()
-  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://api.live-server1.com'
+  const baseRaw = config.public?.apiBase || config.public?.productsApiBase || 'https://demo.live-server1.com/store-api'
   return baseRaw.replace(/\/+$/, '')
 }
 
