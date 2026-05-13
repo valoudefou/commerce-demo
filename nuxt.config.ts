@@ -14,12 +14,6 @@ const extractRecommendationId = (input?: string) => {
   }
 }
 
-const normalizeEnvBool = (value?: string) => {
-  if (!value) return false
-  const normalized = value.trim().toLowerCase()
-  return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on'
-}
-
 const recommendationEndpoints = {
   brand:
     env.NUXT_RECOMMENDATIONS_ENDPOINT
@@ -77,15 +71,6 @@ const defaultStrategyIds = {
   viewed_items: extractRecommendationId(recommendationEndpoints.viewed)
 } as const
 
-const abTastyScriptSrc = String(
-  env.NUXT_ABTASTY_SCRIPT_SRC
-  || env.NUXT_PUBLIC_ABTASTY_SCRIPT_SRC
-  || ''
-).trim()
-const abTastyEnabled = abTastyScriptSrc
-  ? !normalizeEnvBool(env.NUXT_ABTASTY_DISABLED || env.NUXT_PUBLIC_ABTASTY_DISABLED)
-  : false
-
 export default defineNuxtConfig({
   app: {
     head: {
@@ -113,13 +98,7 @@ export default defineNuxtConfig({
           defer: true,
           'data-website-id': 'd338060c-3d76-4652-a5e0-d6e0fb89a46f',
           'data-host-url': 'https://demo.live-server1.com/umami'
-        },
-        ...(abTastyEnabled
-          ? [{
-            src: abTastyScriptSrc,
-            type: 'text/javascript'
-          }]
-          : [])
+        }
       ]
     }
   },
