@@ -136,6 +136,8 @@ export default defineNuxtConfig({
     '/order-api/**': { proxy: `${process.env.NUXT_ORDER_API_TARGET || 'http://127.0.0.1:3002'}/**` },
     // Proxy products/store API calls server-side to the local API service.
     '/store-api/**': { proxy: `${process.env.NUXT_STORE_API_TARGET || 'http://127.0.0.1:3001'}/**` },
+    // Proxy search-api calls server-side to the haproxy LB (.53 + .20 search-api).
+    '/search-api/**': { proxy: `${process.env.NUXT_SEARCH_API_TARGET || 'http://127.0.0.1:9010'}/**` },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -253,6 +255,10 @@ export default defineNuxtConfig({
         || env.NUXT_PUBLIC_API_BASE
         || env.NUXT_API_BASE
         || 'https://demo.live-server1.com/store-api',
+      searchApiBase:
+        env.NUXT_PUBLIC_SEARCH_API_BASE
+        || env.NUXT_SEARCH_API_BASE
+        || 'https://demo.live-server1.com/search-api',
       productsVendorId:
         env.NUXT_PUBLIC_PRODUCTS_VENDOR_ID
         || env.NUXT_PRODUCTS_VENDOR_ID

@@ -21,9 +21,8 @@ export default defineEventHandler(async (event) => {
   const vendor = skipVendor ? '' : (vendorOverride || (await getSelectedVendor(event)))
 
   const config = useRuntimeConfig()
-  const baseRaw = (config.public?.productsApiBase as string)
-    || (config.public?.apiBase as string)
-    || 'https://demo.live-server1.com/store-api'
+  const baseRaw = (config.public?.searchApiBase as string)
+    || 'https://demo.live-server1.com/search-api'
   const base = String(baseRaw).replace(/\/+$/, '')
 
   const url = new URL(`${base}/search`)
