@@ -194,134 +194,198 @@
                   </button>
                 </div>
                 <div v-if="showCategoryFilter">
-                  <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <span>Categories</span>
+                      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ categoryOptions.length }}</span>
+                      <span v-if="selectedCategories.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedCategories.length }} selected</span>
+                    </p>
                     <button
                       v-if="selectedCategories.length"
                       type="button"
-                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      class="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-500"
                       @click="clearCategoryFilter"
                     >
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="category in categoryOptions"
+                      v-for="category in visibleCategoryOptions"
                       :key="category"
                       type="button"
-                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition"
                       :class="selectedCategories.includes(category)
                         ? 'bg-primary-50 text-primary-700'
                         : 'text-slate-700 hover:bg-slate-100'"
                       @click="toggleCategoryFilter(category)"
                     >
-                      <span class="truncate">{{ category }}</span>
-                      <span
-                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
-                        :class="selectedCategories.includes(category)
-                          ? 'bg-primary-600 border-primary-600'
-                          : 'bg-white'"
-                      ></span>
+                      <span class="flex min-w-0 flex-1 items-center gap-2">
+                        <span
+                          class="h-4 w-4 shrink-0 rounded-full border"
+                          :class="selectedCategories.includes(category)
+                            ? 'border-primary-600 bg-primary-600'
+                            : 'border-slate-300 bg-white'"
+                        ></span>
+                        <span class="truncate">{{ category }}</span>
+                      </span>
+                      <span v-if="categoryCounts[category]" class="shrink-0 text-xs text-slate-400">{{ categoryCounts[category] }}</span>
+                    </button>
+                    <button
+                      v-if="categoryOptions.length > FACET_PREVIEW_LIMIT"
+                      type="button"
+                      class="mt-1 flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-primary-600 transition hover:bg-primary-50 hover:text-primary-700"
+                      @click="toggleFacetExpanded('category')"
+                    >
+                      <span>{{ isFacetExpanded('category') ? 'Show less' : `Show all (${categoryOptions.length})` }}</span>
+                      <ChevronDownIcon class="h-3 w-3 transition-transform" :class="isFacetExpanded('category') ? 'rotate-180' : ''" />
                     </button>
                   </div>
                 </div>
                 <div v-if="showColorFilter">
-                  <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Colors</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <span>Colors</span>
+                      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ colorOptions.length }}</span>
+                      <span v-if="selectedColors.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedColors.length }} selected</span>
+                    </p>
                     <button
                       v-if="selectedColors.length"
                       type="button"
-                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      class="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-500"
                       @click="clearColorFilter"
                     >
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="color in colorOptions"
+                      v-for="color in visibleColorOptions"
                       :key="color"
                       type="button"
-                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition"
                       :class="selectedColors.includes(color)
                         ? 'bg-primary-50 text-primary-700'
                         : 'text-slate-700 hover:bg-slate-100'"
                       @click="toggleColorFilter(color)"
                     >
-                      <span class="truncate">{{ color }}</span>
-                      <span
-                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
-                        :class="selectedColors.includes(color)
-                          ? 'bg-primary-600 border-primary-600'
-                          : 'bg-white'"
-                      ></span>
+                      <span class="flex min-w-0 flex-1 items-center gap-2">
+                        <span
+                          class="h-4 w-4 shrink-0 rounded-full border"
+                          :class="selectedColors.includes(color)
+                            ? 'border-primary-600 bg-primary-600'
+                            : 'border-slate-300 bg-white'"
+                        ></span>
+                        <span class="truncate">{{ color }}</span>
+                      </span>
+                      <span v-if="colorCounts[color]" class="shrink-0 text-xs text-slate-400">{{ colorCounts[color] }}</span>
+                    </button>
+                    <button
+                      v-if="colorOptions.length > FACET_PREVIEW_LIMIT"
+                      type="button"
+                      class="mt-1 flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-primary-600 transition hover:bg-primary-50 hover:text-primary-700"
+                      @click="toggleFacetExpanded('color')"
+                    >
+                      <span>{{ isFacetExpanded('color') ? 'Show less' : `Show all (${colorOptions.length})` }}</span>
+                      <ChevronDownIcon class="h-3 w-3 transition-transform" :class="isFacetExpanded('color') ? 'rotate-180' : ''" />
                     </button>
                   </div>
                 </div>
                 <div v-if="showMaterialFilter">
-                  <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Materials</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <span>Materials</span>
+                      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ materialOptions.length }}</span>
+                      <span v-if="selectedMaterials.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedMaterials.length }} selected</span>
+                    </p>
                     <button
                       v-if="selectedMaterials.length"
                       type="button"
-                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      class="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-500"
                       @click="clearMaterialFilter"
                     >
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="material in materialOptions"
+                      v-for="material in visibleMaterialOptions"
                       :key="material"
                       type="button"
-                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition"
                       :class="selectedMaterials.includes(material)
                         ? 'bg-primary-50 text-primary-700'
                         : 'text-slate-700 hover:bg-slate-100'"
                       @click="toggleMaterialFilter(material)"
                     >
-                      <span class="truncate">{{ material }}</span>
-                      <span
-                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
-                        :class="selectedMaterials.includes(material)
-                          ? 'bg-primary-600 border-primary-600'
-                          : 'bg-white'"
-                      ></span>
+                      <span class="flex min-w-0 flex-1 items-center gap-2">
+                        <span
+                          class="h-4 w-4 shrink-0 rounded-full border"
+                          :class="selectedMaterials.includes(material)
+                            ? 'border-primary-600 bg-primary-600'
+                            : 'border-slate-300 bg-white'"
+                        ></span>
+                        <span class="truncate">{{ material }}</span>
+                      </span>
+                      <span v-if="materialCounts[material]" class="shrink-0 text-xs text-slate-400">{{ materialCounts[material] }}</span>
+                    </button>
+                    <button
+                      v-if="materialOptions.length > FACET_PREVIEW_LIMIT"
+                      type="button"
+                      class="mt-1 flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-primary-600 transition hover:bg-primary-50 hover:text-primary-700"
+                      @click="toggleFacetExpanded('material')"
+                    >
+                      <span>{{ isFacetExpanded('material') ? 'Show less' : `Show all (${materialOptions.length})` }}</span>
+                      <ChevronDownIcon class="h-3 w-3 transition-transform" :class="isFacetExpanded('material') ? 'rotate-180' : ''" />
                     </button>
                   </div>
                 </div>
                 <div v-if="showSizeFilter">
-                  <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Sizes</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <span>Sizes</span>
+                      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ sizeOptions.length }}</span>
+                      <span v-if="selectedSizes.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedSizes.length }} selected</span>
+                    </p>
                     <button
                       v-if="selectedSizes.length"
                       type="button"
-                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      class="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-500"
                       @click="clearSizeFilter"
                     >
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 h-56 space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
-                      v-for="size in sizeOptions"
+                      v-for="size in visibleSizeOptions"
                       :key="size"
                       type="button"
-                      class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition"
+                      class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition"
                       :class="selectedSizes.includes(size)
                         ? 'bg-primary-50 text-primary-700'
                         : 'text-slate-700 hover:bg-slate-100'"
                       @click="toggleSizeFilter(size)"
                     >
-                      <span class="truncate">{{ size }}</span>
-                      <span
-                        class="ml-3 h-4 w-4 rounded-full border border-slate-300"
-                        :class="selectedSizes.includes(size)
-                          ? 'bg-primary-600 border-primary-600'
-                          : 'bg-white'"
-                      ></span>
+                      <span class="flex min-w-0 flex-1 items-center gap-2">
+                        <span
+                          class="h-4 w-4 shrink-0 rounded-full border"
+                          :class="selectedSizes.includes(size)
+                            ? 'border-primary-600 bg-primary-600'
+                            : 'border-slate-300 bg-white'"
+                        ></span>
+                        <span class="truncate">{{ size }}</span>
+                      </span>
+                      <span v-if="sizeCounts[size]" class="shrink-0 text-xs text-slate-400">{{ sizeCounts[size] }}</span>
+                    </button>
+                    <button
+                      v-if="sizeOptions.length > FACET_PREVIEW_LIMIT"
+                      type="button"
+                      class="mt-1 flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-primary-600 transition hover:bg-primary-50 hover:text-primary-700"
+                      @click="toggleFacetExpanded('size')"
+                    >
+                      <span>{{ isFacetExpanded('size') ? 'Show less' : `Show all (${sizeOptions.length})` }}</span>
+                      <ChevronDownIcon class="h-3 w-3 transition-transform" :class="isFacetExpanded('size') ? 'rotate-180' : ''" />
                     </button>
                   </div>
                 </div>
@@ -840,6 +904,12 @@ const sizeOptions = ref<string[]>([])
 const colorOptions = ref<string[]>([])
 const materialOptions = ref<string[]>([])
 const categoryOptions = ref<string[]>([])
+const sizeCounts = ref<Record<string, number>>({})
+const colorCounts = ref<Record<string, number>>({})
+const materialCounts = ref<Record<string, number>>({})
+const categoryCounts = ref<Record<string, number>>({})
+const FACET_PREVIEW_LIMIT = 8
+const expandedFacets = ref<Record<string, boolean>>({})
 const selectedSizes = ref<string[]>([])
 const selectedColors = ref<string[]>([])
 const selectedMaterials = ref<string[]>([])
@@ -881,6 +951,22 @@ const showCategoryFilter = computed(() => categoryOptions.value.length > 0 || se
 const showColorFilter = computed(() => colorOptions.value.length > 0 || selectedColors.value.length > 0)
 const showMaterialFilter = computed(() => materialOptions.value.length > 0 || selectedMaterials.value.length > 0)
 const showSizeFilter = computed(() => sizeOptions.value.length > 0 || selectedSizes.value.length > 0)
+const isFacetExpanded = (key: string) => expandedFacets.value[key] === true
+const toggleFacetExpanded = (key: string) => {
+  expandedFacets.value = { ...expandedFacets.value, [key]: !expandedFacets.value[key] }
+}
+const visibleCategoryOptions = computed(() =>
+  isFacetExpanded('category') ? categoryOptions.value : categoryOptions.value.slice(0, FACET_PREVIEW_LIMIT)
+)
+const visibleColorOptions = computed(() =>
+  isFacetExpanded('color') ? colorOptions.value : colorOptions.value.slice(0, FACET_PREVIEW_LIMIT)
+)
+const visibleMaterialOptions = computed(() =>
+  isFacetExpanded('material') ? materialOptions.value : materialOptions.value.slice(0, FACET_PREVIEW_LIMIT)
+)
+const visibleSizeOptions = computed(() =>
+  isFacetExpanded('size') ? sizeOptions.value : sizeOptions.value.slice(0, FACET_PREVIEW_LIMIT)
+)
 const priceFillStyle = computed(() => {
   const span = PRICE_SLIDER_MAX - PRICE_SLIDER_MIN || 1
   const left = ((selectedPriceMin.value - PRICE_SLIDER_MIN) / span) * 100
@@ -1276,6 +1362,11 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     sizeOptions.value = selectedSizes.value.length
       ? Array.from(new Set([...baseSizeOptions, ...selectedSizes.value])).sort((a, b) => a.localeCompare(b))
       : baseSizeOptions
+    sizeCounts.value = Object.fromEntries(
+      (data.facets?.size?.values ?? [])
+        .filter(([label]) => Boolean(label?.trim?.()))
+        .map(([label, count]) => [String(label).trim(), Number(count) || 0])
+    )
     console.debug('[Search] size options', { count: sizeOptions.value.length })
 
     const colorsFromFacets =
@@ -1295,6 +1386,11 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     colorOptions.value = selectedColors.value.length
       ? Array.from(new Set([...baseColorOptions, ...selectedColors.value])).sort((a, b) => a.localeCompare(b))
       : baseColorOptions
+    colorCounts.value = Object.fromEntries(
+      (data.facets?.color?.values ?? [])
+        .filter(([label]) => Boolean(label?.trim?.()))
+        .map(([label, count]) => [String(label).trim(), Number(count) || 0])
+    )
     console.debug('[Search] color options', { count: colorOptions.value.length })
 
     const materialsFromHits = Array.from(
@@ -1318,6 +1414,11 @@ const performSearch = async (query: string, options: { page?: number; append?: b
         ? Array.from(new Set([...materialsFromFacets, ...selectedMaterials.value])).sort((a, b) => a.localeCompare(b))
         : materialsFromFacets
     }
+    materialCounts.value = Object.fromEntries(
+      (data.facets?.material?.values ?? [])
+        .filter(([label]) => Boolean(label?.trim?.()))
+        .map(([label, count]) => [String(label).trim(), Number(count) || 0])
+    )
     console.debug('[Search] material options', { count: materialOptions.value.length })
 
     const categoriesFromHits = Array.from(
@@ -1334,6 +1435,13 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     } else {
       categoryOptions.value = selectedCategories.value.slice().sort((a, b) => a.localeCompare(b))
     }
+    const categoryCountMap: Record<string, number> = {}
+    for (const hit of sourceHits) {
+      for (const cat of hit.categories) {
+        if (cat) categoryCountMap[cat] = (categoryCountMap[cat] || 0) + 1
+      }
+    }
+    categoryCounts.value = categoryCountMap
     console.debug('[Search] category options', { count: categoryOptions.value.length })
   } catch (error) {
     if (requestId !== latestRequestId) {
@@ -1351,6 +1459,10 @@ const performSearch = async (query: string, options: { page?: number; append?: b
     colorOptions.value = []
     materialOptions.value = []
     categoryOptions.value = []
+    sizeCounts.value = {}
+    colorCounts.value = {}
+    materialCounts.value = {}
+    categoryCounts.value = {}
     clearNoResultsRecommendations()
   } finally {
     if (requestId === latestRequestId) {
