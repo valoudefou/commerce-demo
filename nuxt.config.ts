@@ -17,19 +17,19 @@ const extractRecommendationId = (input?: string) => {
 const recommendationEndpoints = {
   brand:
     env.NUXT_RECOMMENDATIONS_ENDPOINT
-    || 'https://uc-info.eu.abtasty.com/v1/reco/1031/recos/8d1ea373-571f-4d08-a9bf-04dda16383c2',
+    || 'https://demo.live-server1.com/recommendations-api/recos/brand',
   category:
     env.NUXT_RECOMMENDATIONS_CATEGORY_ENDPOINT
-    || 'https://uc-info.eu.abtasty.com/v1/reco/1031/recos/85d0d2f8-2d66-4d1d-a376-80b4e6d5692c',
+    || 'https://demo.live-server1.com/recommendations-api/recos/category',
   cart:
     env.NUXT_RECOMMENDATIONS_CART_ENDPOINT
-    || 'https://uc-info.eu.abtasty.com/v1/reco/1031/recos/4fcf5e25-ea4e-4fea-90de-31860d544b00',
+    || 'https://demo.live-server1.com/recommendations-api/recos/cart',
   viewed:
     env.NUXT_RECOMMENDATIONS_VIEWED_ENDPOINT
-    || 'https://uc-info.eu.abtasty.com/v1/reco/1031/recos/020a5437-d72f-49ee-a720-880f05c17c1e',
+    || 'https://demo.live-server1.com/recommendations-api/recos/viewed',
   homepage:
     env.NUXT_RECOMMENDATIONS_HOMEPAGE_ENDPOINT
-    || 'https://uc-info.eu.abtasty.com/v1/reco/1031/recos/c019fa56-8e90-4a62-9873-d43a40e110c8'
+    || 'https://demo.live-server1.com/recommendations-api/recos/homepage'
 }
 
 const defaultRecommendationFields = JSON.stringify([
@@ -118,6 +118,8 @@ export default defineNuxtConfig({
     '/search-api/**': { proxy: `${process.env.NUXT_SEARCH_API_TARGET || 'http://127.0.0.1:9010'}/**` },
     // Proxy autocomplete-api calls to the haproxy LB (.53 + .20 autocomplete service).
     '/autocomplete-api/**': { proxy: `${process.env.NUXT_AUTOCOMPLETE_API_TARGET || 'http://127.0.0.1:9015'}/**` },
+    // Proxy recommendations-api calls to the haproxy LB (.53 + .20 recommendations service).
+    '/recommendations-api/**': { proxy: `${process.env.NUXT_RECOMMENDATIONS_API_TARGET || 'http://127.0.0.1:9016'}/**` },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
     '/': { swr: 300 },
@@ -192,7 +194,7 @@ export default defineNuxtConfig({
         env.NUXT_RECOMMENDATIONS_API_KEY
         || env.NUXT_ABTASTY_KEY
         || env.NUXT_ABTASTY_API_KEY
-        || '',
+        || 'internal',
       endpoint: withRecommendationFields(recommendationEndpoints.brand),
       categoryEndpoint: withRecommendationFields(recommendationEndpoints.category),
       cartEndpoint: withRecommendationFields(recommendationEndpoints.cart),
