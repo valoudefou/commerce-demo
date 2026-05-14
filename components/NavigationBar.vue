@@ -195,11 +195,17 @@
                 </div>
                 <div v-if="showCategoryFilter">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center gap-2 rounded text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-700"
+                      :aria-expanded="!isFacetCollapsed('category')"
+                      @click="toggleFacetCollapsed('category')"
+                    >
+                      <ChevronDownIcon class="h-3 w-3 shrink-0 transition-transform" :class="isFacetCollapsed('category') ? '-rotate-90' : ''" />
                       <span>Categories</span>
                       <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ categoryOptions.length }}</span>
                       <span v-if="selectedCategories.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedCategories.length }} selected</span>
-                    </p>
+                    </button>
                     <button
                       v-if="selectedCategories.length"
                       type="button"
@@ -209,7 +215,7 @@
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div v-show="!isFacetCollapsed('category')" class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
                       v-for="category in visibleCategoryOptions"
                       :key="category"
@@ -244,11 +250,17 @@
                 </div>
                 <div v-if="showColorFilter">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center gap-2 rounded text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-700"
+                      :aria-expanded="!isFacetCollapsed('color')"
+                      @click="toggleFacetCollapsed('color')"
+                    >
+                      <ChevronDownIcon class="h-3 w-3 shrink-0 transition-transform" :class="isFacetCollapsed('color') ? '-rotate-90' : ''" />
                       <span>Colors</span>
                       <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ colorOptions.length }}</span>
                       <span v-if="selectedColors.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedColors.length }} selected</span>
-                    </p>
+                    </button>
                     <button
                       v-if="selectedColors.length"
                       type="button"
@@ -258,7 +270,7 @@
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div v-show="!isFacetCollapsed('color')" class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
                       v-for="color in visibleColorOptions"
                       :key="color"
@@ -293,11 +305,17 @@
                 </div>
                 <div v-if="showMaterialFilter">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center gap-2 rounded text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-700"
+                      :aria-expanded="!isFacetCollapsed('material')"
+                      @click="toggleFacetCollapsed('material')"
+                    >
+                      <ChevronDownIcon class="h-3 w-3 shrink-0 transition-transform" :class="isFacetCollapsed('material') ? '-rotate-90' : ''" />
                       <span>Materials</span>
                       <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ materialOptions.length }}</span>
                       <span v-if="selectedMaterials.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedMaterials.length }} selected</span>
-                    </p>
+                    </button>
                     <button
                       v-if="selectedMaterials.length"
                       type="button"
@@ -307,7 +325,7 @@
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div v-show="!isFacetCollapsed('material')" class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
                       v-for="material in visibleMaterialOptions"
                       :key="material"
@@ -342,11 +360,17 @@
                 </div>
                 <div v-if="showSizeFilter">
                   <div class="flex items-center justify-between gap-2">
-                    <p class="flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center gap-2 rounded text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-700"
+                      :aria-expanded="!isFacetCollapsed('size')"
+                      @click="toggleFacetCollapsed('size')"
+                    >
+                      <ChevronDownIcon class="h-3 w-3 shrink-0 transition-transform" :class="isFacetCollapsed('size') ? '-rotate-90' : ''" />
                       <span>Sizes</span>
                       <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{{ sizeOptions.length }}</span>
                       <span v-if="selectedSizes.length" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ selectedSizes.length }} selected</span>
-                    </p>
+                    </button>
                     <button
                       v-if="selectedSizes.length"
                       type="button"
@@ -356,7 +380,7 @@
                       Clear
                     </button>
                   </div>
-                  <div class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
+                  <div v-show="!isFacetCollapsed('size')" class="mt-3 space-y-1 rounded-2xl border border-slate-200 bg-white/80 p-2">
                     <button
                       v-for="size in visibleSizeOptions"
                       :key="size"
@@ -390,18 +414,27 @@
                   </div>
                 </div>
                 <div>
-                  <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Price</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center gap-2 rounded text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-700"
+                      :aria-expanded="!isFacetCollapsed('price')"
+                      @click="toggleFacetCollapsed('price')"
+                    >
+                      <ChevronDownIcon class="h-3 w-3 shrink-0 transition-transform" :class="isFacetCollapsed('price') ? '-rotate-90' : ''" />
+                      <span>Price</span>
+                      <span v-if="hasCustomPriceRange" class="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-primary-700">{{ formatPrice(selectedPriceMin) }} – {{ formatPrice(selectedPriceMax) }}</span>
+                    </button>
                     <button
                       v-if="hasCustomPriceRange"
                       type="button"
-                      class="text-xs font-semibold text-primary-600 hover:text-primary-500"
+                      class="shrink-0 text-xs font-semibold text-primary-600 hover:text-primary-500"
                       @click="resetPriceFilter"
                     >
                       Reset
                     </button>
                   </div>
-                  <div class="mt-3 space-y-4 rounded-2xl border border-slate-200 bg-white/80 p-4">
+                  <div v-show="!isFacetCollapsed('price')" class="mt-3 space-y-4 rounded-2xl border border-slate-200 bg-white/80 p-4">
                     <div class="flex items-center justify-between text-sm font-semibold text-slate-700">
                       <span>{{ formatPrice(selectedPriceMin) }}</span>
                       <span class="text-slate-400">to</span>
@@ -910,6 +943,7 @@ const materialCounts = ref<Record<string, number>>({})
 const categoryCounts = ref<Record<string, number>>({})
 const FACET_PREVIEW_LIMIT = 8
 const expandedFacets = ref<Record<string, boolean>>({})
+const collapsedFacets = ref<Record<string, boolean>>({})
 const selectedSizes = ref<string[]>([])
 const selectedColors = ref<string[]>([])
 const selectedMaterials = ref<string[]>([])
@@ -954,6 +988,10 @@ const showSizeFilter = computed(() => sizeOptions.value.length > 0 || selectedSi
 const isFacetExpanded = (key: string) => expandedFacets.value[key] === true
 const toggleFacetExpanded = (key: string) => {
   expandedFacets.value = { ...expandedFacets.value, [key]: !expandedFacets.value[key] }
+}
+const isFacetCollapsed = (key: string) => collapsedFacets.value[key] === true
+const toggleFacetCollapsed = (key: string) => {
+  collapsedFacets.value = { ...collapsedFacets.value, [key]: !collapsedFacets.value[key] }
 }
 const visibleCategoryOptions = computed(() =>
   isFacetExpanded('category') ? categoryOptions.value : categoryOptions.value.slice(0, FACET_PREVIEW_LIMIT)
