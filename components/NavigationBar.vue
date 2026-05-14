@@ -769,7 +769,7 @@ interface NoResultsRecommendationItem {
   externalUrl: string | null
 }
 
-const SEARCH_ENDPOINT = '/api/abtasty-search'
+const SEARCH_ENDPOINT = '/search-api/search'
 const AUTOCOMPLETE_ENDPOINT = '/autocomplete-api/autocomplete'
 const AUTOCOMPLETE_STORAGE_KEY = 'header-search-autocomplete-suggestions'
 const FALLBACK_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
@@ -1170,9 +1170,12 @@ const performSearch = async (query: string, options: { page?: number; append?: b
 
   try {
     const url = new URL(SEARCH_ENDPOINT, window.location.origin)
-    url.searchParams.set('text', trimmed)
+    url.searchParams.set('q', trimmed)
     url.searchParams.set('page', String(requestedPage))
     url.searchParams.set('hitsPerPage', String(SEARCH_HITS_PER_PAGE))
+    if (normalizedVendor) {
+      url.searchParams.set('vendor', normalizedVendor)
+    }
 
     if (selectedSizes.value.length) {
       for (const size of selectedSizes.value) {
