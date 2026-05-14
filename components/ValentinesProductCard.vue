@@ -42,7 +42,7 @@
             {{ product.name }}
           </NuxtLink>
           <p v-if="product.recoSource === 'abtasty'" class="text-xs font-semibold text-emerald-600">
-            Handpicked for you by AB Tasty
+            Handpicked for you
           </p>
           <div class="flex flex-col">
             <div v-if="showDiscount" class="flex flex-col gap-1">
