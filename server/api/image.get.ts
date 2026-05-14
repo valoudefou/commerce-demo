@@ -1,6 +1,6 @@
 import { getQuery, setHeader } from 'h3'
 
-const PLACEHOLDER = 'https://assets-manager.abtasty.com/placeholder.png'
+const PLACEHOLDER = '/images/placeholder.svg'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)

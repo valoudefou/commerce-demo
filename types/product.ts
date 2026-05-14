@@ -17,7 +17,7 @@ export interface Product {
   sku?: string | null
   tag?: string | null
   recency?: string | number | null
-  recoSource?: 'abtasty'
+  recoSource?: 'internal'
   brand?: string
   vendor?: string
   brandId?: string

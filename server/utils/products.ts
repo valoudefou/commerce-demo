@@ -78,7 +78,7 @@ type MemoryCacheEntry = {
 
 const memoryCache = new Map<string, MemoryCacheEntry>()
 
-const PLACEHOLDER_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const normalizeTag = (value: unknown): string | null => {
   if (typeof value === 'string') {

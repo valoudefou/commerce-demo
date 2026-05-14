@@ -129,7 +129,7 @@
           </div>
         </div>
 
-        <p v-if="item.product.recoSource === 'abtasty'" class="mt-2 text-xs font-semibold text-emerald-600">
+        <p v-if="item.product.recoSource === 'internal'" class="mt-2 text-xs font-semibold text-emerald-600">
           Handpicked for you
         </p>
 
@@ -207,7 +207,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Product } from '@/types/product'
 import { type RecommendationParams, useRecommendations } from '@/composables/useRecommendations'
 
-const placeholderImage = 'https://assets-manager.abtasty.com/placeholder.png'
+const placeholderImage = '/images/placeholder.svg'
 const VENDOR_COOKIE_NAME = 'abt_vendor'
 const vendorCookieReady = ref(false)
 

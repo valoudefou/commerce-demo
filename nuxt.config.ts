@@ -190,17 +190,12 @@ export default defineNuxtConfig({
     },
     recommendations: {
       debug: env.NUXT_RECOMMENDATIONS_DEBUG || '',
-      apiKey:
-        env.NUXT_RECOMMENDATIONS_API_KEY
-        || env.NUXT_ABTASTY_KEY
-        || env.NUXT_ABTASTY_API_KEY
-        || 'internal',
+      apiKey: env.NUXT_RECOMMENDATIONS_API_KEY || 'internal',
       endpoint: withRecommendationFields(recommendationEndpoints.brand),
       categoryEndpoint: withRecommendationFields(recommendationEndpoints.category),
       cartEndpoint: withRecommendationFields(recommendationEndpoints.cart),
       viewedItemsEndpoint: withRecommendationFields(recommendationEndpoints.viewed),
       homepageEndpoint: withRecommendationFields(recommendationEndpoints.homepage),
-      accountId: env.NUXT_ABTASTY_ACCOUNT || '',
       siteUrl: env.NUXT_RECOMMENDATIONS_SITE_URL || env.NUXT_PUBLIC_SITE_URL || 'https://demo.live-server1.com',
       strategyNames: defaultStrategyNames,
       strategyIds: defaultStrategyIds

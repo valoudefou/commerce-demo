@@ -41,7 +41,7 @@
           <NuxtLink :to="product.link || `/products/${product.id}`" class="text-lg font-semibold text-slate-900">
             {{ product.name }}
           </NuxtLink>
-          <p v-if="product.recoSource === 'abtasty'" class="text-xs font-semibold text-emerald-600">
+          <p v-if="product.recoSource === 'internal'" class="text-xs font-semibold text-emerald-600">
             Handpicked for you
           </p>
           <div class="flex flex-col">
@@ -116,7 +116,7 @@ import { computed } from 'vue'
 import { ShoppingCartIcon, StarIcon } from '@heroicons/vue/24/solid'
 import type { Product } from '@/types/product'
 
-const PLACEHOLDER_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const props = defineProps<{ product: Product }>()
 

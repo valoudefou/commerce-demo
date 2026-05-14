@@ -238,7 +238,7 @@
       </section>
       <section v-if="viewedProductIds.length" class="lg:col-span-2">
         <h2 class="text-xl font-semibold text-slate-900">More recommendations</h2>
-        <p class="mt-2 text-sm text-slate-600">AB Tasty picks tailored to this product.</p>
+        <p class="mt-2 text-sm text-slate-600">Picks tailored to this product.</p>
         <div class="mt-8">
           <RecommendationsCarousel
             filter-field="viewed_items"

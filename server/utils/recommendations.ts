@@ -38,7 +38,7 @@ export type RecommendationResponse = {
   items: RecommendationProduct[]
 }
 
-const PLACEHOLDER_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const BAD_VIEWED_ITEMS_PLACEMENT_TTL_MS = 1000 * 60 * 10
 const badViewedItemsPlacements = new Map<string, number>()
@@ -406,7 +406,6 @@ const ensureAbsoluteLink = (link: string | undefined, siteUrl?: string) => {
   }
 
   if (trimmed.startsWith('/')) {
-    // Keep AB Tasty "absolute_link" as an internal path so navigation stays on the current origin.
     return trimmed
   }
 
@@ -510,7 +509,7 @@ const normalizeItem = (
       beforePriceValue !== null && discountValue !== null
         ? { ...productWithSkuAndSizes, price_before_discount: beforePriceValue, discountPercentage: discountValue }
         : productWithSkuAndSizes
-    const productWithSource = { ...productWithDiscount, recoSource: 'abtasty' as const }
+    const productWithSource = { ...productWithDiscount, recoSource: 'internal' as const }
     const productWithSourceAndLink =
       absoluteLink ? { ...productWithSource, link: absoluteLink } : productWithSource
 
@@ -542,7 +541,7 @@ const normalizeItem = (
     colors: [],
     sizes: sizes.length ? sizes : ['One Size'],
     sku,
-    recoSource: 'abtasty',
+    recoSource: 'internal',
     brand: item.brand?.trim() || undefined,
     stock: undefined,
     availabilityStatus: 'In stock',
@@ -623,7 +622,7 @@ export const fetchRecommendations = async (
 	    const strategyField = activeFilter?.field ?? filter?.field ?? 'brand'
 	    const recommendationName = resolveStrategyTitle(strategyField, strategyNames)
 	    const recommendationId = extractRecommendationId(requestUrl)
-	    console.log('[Recommendations] Fetching AB Tasty feed', {
+	    console.log('[Recommendations] Fetching feed', {
 	      endpoint: requestUrl,
 	      field: strategyField,
 	      value: activeFilter?.value ?? filter?.value
@@ -678,7 +677,7 @@ export const fetchRecommendations = async (
 	    }
 
       if (debugSummary) {
-        console.log('[Recommendations] AB Tasty response', {
+        console.log('[Recommendations] response', {
           endpoint: lastRequestUrl,
           name: response.name ?? null,
           itemCount: response.items.length,
@@ -686,7 +685,7 @@ export const fetchRecommendations = async (
         })
       }
       if (debugRaw) {
-        console.log('[Recommendations] AB Tasty response (raw)', {
+        console.log('[Recommendations] response (raw)', {
           endpoint: lastRequestUrl,
           response
         })

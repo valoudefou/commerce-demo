@@ -103,7 +103,6 @@
               <div class="flex items-start justify-between gap-4">
                 <div>
                   <h3 class="text-sm font-semibold text-slate-900">Recommended for you</h3>
-                  <p class="mt-1 text-xs font-semibold text-emerald-600">Powered by AB Tasty</p>
                 </div>
               </div>
 
