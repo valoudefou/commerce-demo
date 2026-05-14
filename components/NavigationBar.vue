@@ -490,7 +490,7 @@
                               </p>
                             </div>
                             <p class="mt-2 text-xs font-semibold text-emerald-600">
-                              Handpicked for you by AB Tasty
+                              Handpicked for you
                             </p>
                           </div>
                           <div class="mt-6 flex flex-row items-center gap-3">
@@ -746,7 +746,7 @@ interface SearchHit {
   sizes: string[]
   colors: string[]
   materials: string[]
-  recoSource: 'abtasty' | null
+  recoSource: 'internal' | null
   brand: string | null
   tag: string | null
   categories: string[]
@@ -772,7 +772,7 @@ interface NoResultsRecommendationItem {
 const SEARCH_ENDPOINT = '/search-api/search'
 const AUTOCOMPLETE_ENDPOINT = '/autocomplete-api/autocomplete'
 const AUTOCOMPLETE_STORAGE_KEY = 'header-search-autocomplete-suggestions'
-const FALLBACK_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const FALLBACK_IMAGE = '/images/placeholder.svg'
 const PRICE_SLIDER_MIN = 0
 const PRICE_SLIDER_MAX = 500
 const PRICE_SLIDER_STEP = 5
@@ -1018,7 +1018,7 @@ const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
     .filter((entry, index, list) => list.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index),
   materials: normalizeStringList(hit.material).concat(normalizeStringList(hit.materials))
     .filter((entry, index, list) => list.findIndex((candidate) => candidate.toLowerCase() === entry.toLowerCase()) === index),
-  recoSource: 'abtasty',
+  recoSource: 'internal',
   brand: hit.brand?.trim() || null,
   tag: normalizeTag(hit.tag) ?? normalizeTag(hit.tags),
   categories: Array.isArray(hit.categories_ids)

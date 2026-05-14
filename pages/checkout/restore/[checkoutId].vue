@@ -38,7 +38,7 @@ const CHECKOUT_DRAFT_KEY = 'checkout-draft'
 const CHECKOUT_DRAFT_LAST_KEY = 'checkout-draft:last'
 const checkoutDraftByIdKey = (id: string) => `checkout-draft:${id}`
 
-const PLACEHOLDER_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const route = useRoute()
 const router = useRouter()

@@ -546,9 +546,9 @@ const PRICE_SLIDER_STEP = 1
 const PRICE_FALLBACK_MIN = 0
 const PRICE_FALLBACK_MAX = 500
 const ITEMS_PER_BATCH = 24
-const SEARCH_ENDPOINT = '/api/abtasty-merch'
+const SEARCH_ENDPOINT = '/api/merch'
 const SEARCH_HITS_PER_PAGE = 48
-const SEARCH_PLACEHOLDER_IMAGE = 'https://assets-manager.abtasty.com/placeholder.png'
+const SEARCH_PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 const MERCH_CATEGORY_ID = 'Shoes'
 
 const route = useRoute()
@@ -699,7 +699,7 @@ const normalizeSearchProduct = (hit: SearchHit, index: number): Product => {
     colors: [],
     sizes: sizes.length ? sizes : ['One Size'],
     sku: sku || undefined,
-    recoSource: 'abtasty',
+    recoSource: 'internal',
     brand: hit.brand?.trim() || undefined,
     vendor: hit.vendor?.trim() || undefined,
     categoryIds: categories.length ? categories : undefined,
@@ -1194,8 +1194,7 @@ const fetchValentinesProducts = async () => {
 
   try {
     // Merchandising API returns the curated strategy linked to the configured
-    // category_id (see /api/abtasty-merch). The headline word is purely a UI
-    // affordance now — the product list comes from the AB Tasty strategy.
+    // category_id (see /api/merch). The headline word is purely a UI affordance.
     const data = await $fetch<SearchResponse>(SEARCH_ENDPOINT, {
       query: {
         category_id: MERCH_CATEGORY_ID,
