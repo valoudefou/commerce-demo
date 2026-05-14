@@ -140,7 +140,6 @@ export default defineNuxtConfig({
     '/api/vendors': { swr: 3600 },
     '/api/valentines-products': { swr: 300 },
     '/api/recommendations': { swr: 120 },
-    '/api/abtasty-search': { headers: { 'cache-control': 'private, no-store, max-age=0' } },
 
     // Receipts can contain personal/order info; never cache.
     '/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
