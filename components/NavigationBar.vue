@@ -1781,8 +1781,12 @@ const performAutocomplete = async (query: string) => {
     const url = new URL(AUTOCOMPLETE_ENDPOINT, window.location.origin)
     url.searchParams.set('query', trimmed)
     url.searchParams.set('hits_per_page', '6')
+    const normalizedVendor = activeVendor.value?.trim() || ''
+    if (normalizedVendor) {
+      url.searchParams.set('vendor', normalizedVendor)
+    }
 
-    console.debug('[Search][Autocomplete] request', { url: url.toString() })
+    console.debug('[Search][Autocomplete] request', { url: url.toString(), vendor: normalizedVendor || null })
     const response = await fetch(url.toString())
 
     if (!response.ok) {
