@@ -169,7 +169,7 @@
               class="text-sm font-semibold text-primary-600 hover:text-primary-500"
               @click="downloadReceipt"
             >
-              Download receipt
+              {{ receiptCopy?.downloadButton ?? 'Download invoice' }}
             </button>
           </div>
           <ul class="mt-6 divide-y divide-slate-100">
@@ -603,6 +603,11 @@ const displayOrder = computed<DisplayOrder | null>(() => {
 
   if (base && base.publicId) return base
   return remote
+})
+
+const { data: receiptCopy } = useFetch<{ downloadButton: string }>('/api/receipt/copy', {
+  key: 'receipt-copy',
+  server: true
 })
 
 const fetchReceiptBlob = async (id: string) => {
