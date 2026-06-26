@@ -180,6 +180,9 @@ export default defineNuxtConfig({
     '/v/companyId/*/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } }
   },
   runtimeConfig: {
+    confidence: {
+      clientSecret: env.NUXT_CONFIDENCE_CLIENT_SECRET || ''
+    },
     receiptApiBase:
       env.NUXT_RECEIPT_API_BASE
       || env.NUXT_PUBLIC_RECEIPT_API_BASE
