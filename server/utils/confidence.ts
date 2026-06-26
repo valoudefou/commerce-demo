@@ -7,7 +7,7 @@ export function getConfidence(secret: string) {
     _instance = Confidence.create({
       clientSecret: secret,
       region: 'eu',
-      environment: 'production',
+      environment: 'backend',
       timeout: 1000,
     })
   }
