@@ -10,43 +10,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-        env:
-          NUXT_TELEMETRY_DISABLED: 1
-
-      - name: Build
-        run: npm run build
-        env:
-          NUXT_TELEMETRY_DISABLED: 1
-
-      - name: Setup SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p 2222 ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
-
-      - name: Sync build output
-        run: |
-          rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -p 2222" \
-            .output/ ubuntu@${{ secrets.SSH_HOST }}:/opt/demo/.output/
-
-      - name: Restart service
+      - name: Deploy on live server
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ubuntu
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 2222
-          script: sudo systemctl restart demo-live-server1
+          script: |
+            cd /opt/demo
+            export PATH=/home/ubuntu/.local/node20/bin:$PATH
+            bash deploy.sh
