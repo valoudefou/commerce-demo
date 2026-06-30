@@ -8,7 +8,13 @@ export default defineEventHandler(async (event) => {
   const confidence = getConfidence(config.confidence.clientSecret)
   const ctx = confidence.withContext({ targeting_key: visitorId })
 
-  const homepageBannerEnabled = await ctx.getFlag('homepage-banner.enable', false)
+  const enabled = await ctx.getFlag('homepage-banner.enabled', false)
+  const message = await ctx.getFlag('homepage-banner.message', '')
 
-  return { visitorId, flags: { 'homepage-banner.enable': homepageBannerEnabled } }
+  return {
+    visitorId,
+    flags: {
+      'homepage-banner': { enabled, message }
+    }
+  }
 })

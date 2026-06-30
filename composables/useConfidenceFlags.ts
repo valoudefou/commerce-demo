@@ -1,9 +1,25 @@
-export const useConfidenceFlags = (visitorId: Ref<string> | string) => {
-  const id = isRef(visitorId) ? visitorId : ref(visitorId)
+import { computed } from 'vue'
+
+type VisitorIdSource = string | { readonly value: string }
+
+export interface HomepageBannerFlag {
+  enabled: boolean
+  message: string
+}
+
+export interface ConfidenceFlagsResponse {
+  visitorId: string
+  flags: {
+    'homepage-banner'?: HomepageBannerFlag
+  }
+}
+
+export const useConfidenceFlags = (visitorId: VisitorIdSource) => {
+  const id = computed(() => (typeof visitorId === 'string' ? visitorId : visitorId.value))
 
   const { data, error, refresh, status } = useAsyncData(
     `confidence-flags-${id.value}`,
-    () => $fetch('/api/flags', { query: { visitorId: id.value } }),
+    () => $fetch<ConfidenceFlagsResponse>('/api/flags', { query: { visitorId: id.value } }),
     { watch: [id] }
   )
 
