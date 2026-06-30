@@ -121,8 +121,8 @@ export default defineNuxtConfig({
     // Proxy recommendations-api calls to the haproxy LB (.53 + .20 recommendations service).
     '/recommendations-api/**': { proxy: `${process.env.NUXT_RECOMMENDATIONS_API_TARGET || 'http://127.0.0.1:9016'}/**` },
 
-    // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
-    '/': { swr: 300 },
+    // Homepage depends on per-user feature flags; disable caching.
+    '/': { headers: { 'cache-control': 'private, no-store' } },
     '/products/**': { swr: 300 },
     '/categories/**': { swr: 300 },
     '/brands/**': { swr: 300 },
