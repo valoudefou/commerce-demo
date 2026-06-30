@@ -10,12 +10,12 @@ jobs:
     steps:
       - name: Pull latest code
         run: |
-          cd /opt/live-server1/demo
+          cd /opt/demo
           git pull origin main
 
       - name: Install dependencies
         run: |
-          cd /opt/live-server1/demo
+          cd /opt/demo
           npm install
 
       - name: Build
@@ -27,7 +27,7 @@ jobs:
           NUXT_PUBLIC_ORDERS_WS_BASE: wss://demo.live-server1.com/order-ws/orders
           NUXT_PUBLIC_API_BASE: https://demo.live-server1.com/store-api
         run: |
-          cd /opt/live-server1/demo
+          cd /opt/demo
           npm run build
 
       - name: Restart service
