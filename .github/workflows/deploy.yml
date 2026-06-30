@@ -13,9 +13,9 @@ jobs:
       - name: Deploy on live server
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.DEMO_HOST }}
+          host: ${{ secrets.SSH_HOST }}
           username: ubuntu
-          key: ${{ secrets.DEMO_SSH_KEY }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /opt/demo
             export PATH=/home/ubuntu/.local/node20/bin:$PATH
