@@ -10,11 +10,13 @@ export default defineEventHandler(async (event) => {
 
   const enabled = await ctx.getFlag('homepage-banner.enabled', false)
   const message = await ctx.getFlag('homepage-banner.message', '')
+const valentinesRedesign = await ctx.getFlag('valentines-day-redesign.enabled', false)
 
   return {
     visitorId,
     flags: {
-      'homepage-banner': { enabled, message }
+    'homepage-banner': { enabled, message },
+    'valentines-day-redesign': { enabled: valentinesRedesign }
     }
   }
 })
