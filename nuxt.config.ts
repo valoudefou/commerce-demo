@@ -122,7 +122,7 @@ export default defineNuxtConfig({
     '/recommendations-api/**': { proxy: `${process.env.NUXT_RECOMMENDATIONS_API_TARGET || 'http://127.0.0.1:9016'}/**` },
 
     // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
-    '/': { swr: 300 },
+    '/': { headers: { 'cache-control': 'private, no-store' } },
     '/products/**': { swr: 300 },
     '/categories/**': { swr: 300 },
     '/brands/**': { swr: 300 },
