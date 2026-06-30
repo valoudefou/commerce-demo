@@ -4,7 +4,7 @@
       <div>
         <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary-100">New Collection</p>
         <h1 class="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-          hey
+          hedfwkehfj
         </h1>
         <p class="mt-6 max-w-xl text-lg text-primary-50">
           Discover performance-crafted apparel and accessories designed to transition seamlessly from morning commutes to weekend escapes.
