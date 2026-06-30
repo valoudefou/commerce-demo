@@ -1,34 +1,22 @@
-name: Deploy to live-server1
+name: Deploy demo
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+
     steps:
-      - name: Pull latest code
-        run: |
-          cd /opt/demo
-          git pull origin main
-
-      - name: Install dependencies
-        run: |
-          cd /opt/demo
-          npm install
-
-      - name: Build
-        env:
-          NUXT_PUBLIC_CHECKOUTS_API_BASE: https://demo.live-server1.com/checkout-api
-          NUXT_PUBLIC_RECEIPT_API_BASE: https://demo.live-server1.com/receipt-api
-          NUXT_PUBLIC_EMAIL_API_BASE: https://demo.live-server1.com/email-api
-          NUXT_PUBLIC_ORDERS_API_BASE: https://demo.live-server1.com/order-api
-          NUXT_PUBLIC_ORDERS_WS_BASE: wss://demo.live-server1.com/order-ws/orders
-          NUXT_PUBLIC_API_BASE: https://demo.live-server1.com/store-api
-        run: |
-          cd /opt/demo
-          npm run build
-
-      - name: Restart service
-        run: sudo systemctl restart demo-live-server1
+      - name: Deploy on live server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEMO_HOST }}
+          username: ubuntu
+          key: ${{ secrets.DEMO_SSH_KEY }}
+          script: |
+            cd /opt/demo
+            export PATH=/home/ubuntu/.local/node20/bin:$PATH
+            bash deploy.sh
