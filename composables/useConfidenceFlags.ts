@@ -11,6 +11,7 @@ export interface ConfidenceFlagsResponse {
   visitorId: string
   flags: {
     'homepage-banner'?: HomepageBannerFlag
+    'valentines-day-redesign'?: { enabled: boolean }
   }
 }
 
