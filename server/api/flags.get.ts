@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
   const confidence = getConfidence(config.confidence.clientSecret)
   const ctx = confidence.withContext({
     targeting_key: visitorId,
+    visitor_id: visitorId,
     page_url: pageUrl,
   })
 
