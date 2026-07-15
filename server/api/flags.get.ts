@@ -16,12 +16,14 @@ export default defineEventHandler(async (event) => {
   const enabled = await ctx.getFlag('homepage-banner.enabled', false)
   const message = await ctx.getFlag('homepage-banner.message', '')
   const valentinesRedesign = await ctx.getFlag('valentines-day-redesign.enabled', false)
+  const stickyCheckoutButton = await ctx.getFlag('sticky-checkout-button.enabled', false)
 
   return {
     visitorId,
     flags: {
       'homepage-banner': { enabled, message },
-      'valentines-day-redesign': { enabled: valentinesRedesign }
+      'valentines-day-redesign': { enabled: valentinesRedesign },
+      'sticky-checkout-button': { enabled: stickyCheckoutButton }
     }
   }
 })

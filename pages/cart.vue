@@ -109,6 +109,22 @@
         />
       </div>
     </section>
+    <div
+      v-if="stickyCheckoutEnabled && items.length"
+      class="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] backdrop-blur sm:px-6"
+    >
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+        <div class="text-sm font-semibold text-slate-900">
+          Total: {{ formatCurrency(subtotal) }}
+        </div>
+        <NuxtLink
+          :to="checkoutHref"
+          class="inline-flex shrink-0 items-center rounded-full bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-primary-500"
+        >
+          Proceed to checkout
+        </NuxtLink>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -116,12 +132,58 @@
 import { ShoppingBagIcon } from '@heroicons/vue/24/outline'
 
 import RecommendationsCarousel from '@/components/RecommendationsCarousel.vue'
+import { useConfidenceFlags } from '@/composables/useConfidenceFlags'
 import type { Product } from '@/types/product'
+
+const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
+
+const generateVisitorId = () => {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID()
+  }
+
+  const bytes = new Uint8Array(16)
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes)
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256)
+    }
+  }
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
+  return [
+    hex.slice(0, 4).join(''),
+    hex.slice(4, 6).join(''),
+    hex.slice(6, 8).join(''),
+    hex.slice(8, 10).join(''),
+    hex.slice(10, 16).join('')
+  ].join('-')
+}
 
 const config = useRuntimeConfig()
 const route = useRoute()
 const { items, subtotal, updateQuantity, removeItem } = useCart()
 const { formatCurrency } = useSiteCurrency()
+
+const visitorIdCookie = useCookie<string>(VISITOR_COOKIE_NAME, {
+  maxAge: 60 * 60 * 24 * 365,
+  path: '/',
+  sameSite: 'lax'
+})
+
+if (!visitorIdCookie.value) {
+  visitorIdCookie.value = generateVisitorId()
+}
+
+const visitorId = computed(() => visitorIdCookie.value || '')
+const { data: confidenceFlags } = useConfidenceFlags(visitorId)
+const stickyCheckoutEnabled = computed(
+  () => confidenceFlags.value?.flags['sticky-checkout-button']?.enabled ?? false
+)
 
 const companyIdParam = computed(() => route.params.companyId)
 const companyId = computed(() => {

@@ -12,6 +12,7 @@ export interface ConfidenceFlagsResponse {
   flags: {
     'homepage-banner'?: HomepageBannerFlag
     'valentines-day-redesign'?: { enabled: boolean }
+    'sticky-checkout-button'?: { enabled: boolean }
   }
 }
 
