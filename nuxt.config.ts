@@ -1,3 +1,4 @@
+// Last build trigger: 2026-07-16
 // https://nuxt.com/docs/api/configuration/nuxt-config
 const env =
   ((globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env) ||
