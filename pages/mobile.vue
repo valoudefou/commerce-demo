@@ -14,6 +14,7 @@ type LaunchPayload = {
   appStoreUrl: string | null
   testFlightUrl: string | null
   expoUrl: string | null
+  devClientUrl: string | null
   activeHost: string | null
   activeRole: 'primary' | 'backup' | null
   hosts: Array<{ host: string; role: string; healthy: boolean; port: number }>
@@ -40,6 +41,11 @@ onMounted(() => {
     return
   }
 
+  if (launch.devClientUrl) {
+    window.location.href = launch.devClientUrl
+    return
+  }
+
   if (launch.expoUrl) {
     window.location.href = launch.expoUrl
   }
@@ -48,7 +54,7 @@ onMounted(() => {
 const qrTarget = computed(() => {
   if (data.value?.testFlightUrl) return data.value.testFlightUrl
   if (data.value?.appStoreUrl) return data.value.appStoreUrl
-  return data.value?.expoUrl || ''
+  return data.value?.devClientUrl || data.value?.expoUrl || ''
 })
 const qrReady = computed(() => Boolean(qrTarget.value))
 const statusLabel = computed(() => {
@@ -56,8 +62,8 @@ const statusLabel = computed(() => {
   if (error.value) return 'Unable to reach the mobile launch API.'
   if (data.value?.testFlightUrl) return 'TestFlight build available.'
   if (data.value?.appStoreUrl) return 'App Store build available.'
-  if (data.value?.expoUrl) {
-    return `Expo dev server ready on ${data.value.activeHost} (${data.value.activeRole}).`
+  if (data.value?.devClientUrl || data.value?.expoUrl) {
+    return `Dev client / Metro ready on ${data.value.activeHost} (${data.value.activeRole}). Scan with the dev build installed on your iPhone.`
   }
   return 'Standalone iOS app loads demo.live-server1.com directly once installed from TestFlight or the App Store.'
 })
@@ -87,8 +93,13 @@ const statusLabel = computed(() => {
               install from TestFlight or the App Store once the build is published.
             </li>
             <li>
-              <span class="font-semibold text-slate-900">Development preview:</span>
-              install Expo Go, then scan the QR code with the <strong>iPhone Camera</strong> app — it should say <strong>Open in Expo Go</strong>, not Chrome.
+              <span class="font-semibold text-slate-900">Dev build (Swift):</span>
+              run <code class="rounded bg-slate-100 px-1">eas build --platform ios --profile development-device</code>
+              once, install on iPhone, then scan the QR to load JS from Metro. The blue header is native Swift.
+            </li>
+            <li>
+              <span class="font-semibold text-slate-900">Expo Go fallback:</span>
+              still works via the legacy <code class="rounded bg-slate-100 px-1">exp://</code> link if you use App Store Expo Go (SDK 54).
             </li>
             <li>
               <span class="font-semibold text-slate-900">After install:</span>
@@ -110,6 +121,13 @@ const statusLabel = computed(() => {
               class="inline-flex items-center rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
             >
               Download on the App Store
+            </a>
+            <a
+              v-if="data?.devClientUrl"
+              :href="data.devClientUrl"
+              class="inline-flex items-center rounded-full bg-primary-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
+            >
+              Open dev build
             </a>
             <a
               v-if="data?.expoUrl"
@@ -135,8 +153,8 @@ const statusLabel = computed(() => {
         <MobileQrCode
           v-if="qrReady"
           :target-url="qrTarget"
-          title="Scan to open in Expo Go"
-          description="The QR encodes an exp:// link for Expo Go. Your iPhone must be on the same Wi‑Fi as the homelab."
+          title="Scan for dev build (Swift)"
+          description="Install the development build once via EAS, then scan to connect to Metro. The native header is rendered in Swift."
         />
         <div
           v-else
