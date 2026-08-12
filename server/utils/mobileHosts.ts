@@ -1,6 +1,7 @@
 const DEFAULT_PRIMARY = '192.168.1.53'
 const DEFAULT_BACKUP = '192.168.1.63'
 const EXPO_PORT = 8191
+const DEV_CLIENT_SCHEME = 'commercedemo'
 const PROBE_TIMEOUT_MS = 1500
 
 export type MobileHostRole = 'primary' | 'backup'
@@ -55,8 +56,14 @@ export async function getMobileHostStatuses(primary?: string, backup?: string): 
   return results
 }
 
+export function buildDevClientUrl(host: string, port = EXPO_PORT, scheme = DEV_CLIENT_SCHEME): string {
+  const metroUrl = `http://${host}:${port}`
+  return `exp+${scheme}://expo-development-client/?url=${encodeURIComponent(metroUrl)}`
+}
+
 export async function resolveExpoUrl(primary?: string, backup?: string): Promise<{
   expoUrl: string | null
+  devClientUrl: string | null
   host: string | null
   role: MobileHostRole | null
   hosts: MobileHostStatus[]
@@ -65,11 +72,12 @@ export async function resolveExpoUrl(primary?: string, backup?: string): Promise
   const active = hosts.find((entry) => entry.healthy)
 
   if (!active) {
-    return { expoUrl: null, host: null, role: null, hosts }
+    return { expoUrl: null, devClientUrl: null, host: null, role: null, hosts }
   }
 
   return {
     expoUrl: `exp://${active.host}:${active.port}`,
+    devClientUrl: buildDevClientUrl(active.host, active.port),
     host: active.host,
     role: active.role,
     hosts,

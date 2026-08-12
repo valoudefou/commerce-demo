@@ -19,6 +19,7 @@ export default defineEventHandler(async () => {
     appStoreUrl: APP_STORE_URL || null,
     testFlightUrl: TESTFLIGHT_URL || null,
     expoUrl: resolved.expoUrl,
+    devClientUrl: resolved.devClientUrl,
     activeHost: resolved.host,
     activeRole: resolved.role,
     hosts: resolved.hosts,
