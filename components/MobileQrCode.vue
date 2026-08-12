@@ -6,7 +6,7 @@
       v-html="qrSvg"
     />
     <div class="text-center">
-      <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">iOS app</p>
+      <p class="text-sm font-semibold uppercase tracking-wide text-primary-600">Expo Go</p>
       <h2 class="mt-2 text-xl font-bold text-slate-900">{{ title }}</h2>
       <p class="mt-2 text-sm leading-6 text-slate-600">{{ description }}</p>
     </div>
@@ -22,8 +22,8 @@ const props = withDefaults(defineProps<{
   title?: string
   description?: string
 }>(), {
-  title: 'Scan to open on iPhone',
-  description: 'Install Expo Go for development previews, or use TestFlight once the iOS build is published.',
+  title: 'Scan to open in Expo Go',
+  description: 'Point the iPhone Camera at this code. iOS should offer to open the project in Expo Go.',
 })
 
 const qrSvg = ref('')

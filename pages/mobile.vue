@@ -45,7 +45,12 @@ onMounted(() => {
   }
 })
 
-const qrTarget = computed(() => data.value?.mobilePageUrl || 'https://demo.live-server1.com/mobile')
+const qrTarget = computed(() => {
+  if (data.value?.testFlightUrl) return data.value.testFlightUrl
+  if (data.value?.appStoreUrl) return data.value.appStoreUrl
+  return data.value?.expoUrl || ''
+})
+const qrReady = computed(() => Boolean(qrTarget.value))
 const statusLabel = computed(() => {
   if (pending.value) return 'Checking mobile launch services…'
   if (error.value) return 'Unable to reach the mobile launch API.'
@@ -83,7 +88,7 @@ const statusLabel = computed(() => {
             </li>
             <li>
               <span class="font-semibold text-slate-900">Development preview:</span>
-              install Expo Go, scan the QR code on this page, and open the Commerce Demo shell.
+              install Expo Go, then scan the QR code with the <strong>iPhone Camera</strong> app — it should say <strong>Open in Expo Go</strong>, not Chrome.
             </li>
             <li>
               <span class="font-semibold text-slate-900">After install:</span>
@@ -128,10 +133,25 @@ const statusLabel = computed(() => {
         </section>
 
         <MobileQrCode
+          v-if="qrReady"
           :target-url="qrTarget"
-          title="Scan with iPhone Camera"
-          description="This page opens the iOS app flow automatically on iPhone when TestFlight, App Store, or Expo Go is available."
+          title="Scan to open in Expo Go"
+          description="The QR encodes an exp:// link for Expo Go. Your iPhone must be on the same Wi‑Fi as the homelab."
         />
+        <div
+          v-else
+          class="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600"
+        >
+          <p class="font-semibold text-slate-900">Expo dev server unavailable</p>
+          <p>Start the Metro service on .53 or .63, then refresh this page to generate an Expo Go QR code.</p>
+          <button
+            type="button"
+            class="rounded-full border border-slate-200 px-5 py-2 font-semibold text-slate-700 hover:border-primary-500 hover:text-primary-600"
+            @click="refresh()"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
     </main>
     <SiteFooter />
