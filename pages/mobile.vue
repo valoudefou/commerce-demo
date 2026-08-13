@@ -14,6 +14,7 @@ type LaunchPayload = {
   expoUrl: string | null
   activeHost: string | null
   activeRole: 'primary' | 'backup' | null
+  metroWake?: 'ready' | 'started' | 'starting' | 'timeout' | 'error'
   hosts: Array<{ host: string; role: string; healthy: boolean; port: number }>
 }
 
@@ -30,12 +31,18 @@ onMounted(() => {
 const qrTarget = computed(() => data.value?.expoUrl || '')
 const qrReady = computed(() => Boolean(qrTarget.value))
 const statusLabel = computed(() => {
-  if (pending.value) return 'Checking Expo Metro…'
+  if (pending.value) return 'Starting Expo Metro tunnel (first visit may take up to 60 seconds)…'
   if (error.value) return 'Unable to reach the launch API.'
   if (data.value?.expoUrl) {
-    return `Expo Go ready on ${data.value.activeHost} (${data.value.activeRole}). Same Wi‑Fi required.`
+    return `Expo Go ready (${data.value.activeHost}). Scan the QR or tap Open in Expo Go.`
   }
-  return 'Expo Metro is not running. Start demo-expo on .53 or .63, then refresh.'
+  if (data.value?.metroWake === 'timeout') {
+    return 'Metro is still starting — wait a moment and tap Refresh.'
+  }
+  if (data.value?.metroWake === 'error') {
+    return 'Could not start Metro on the demo server. Try again in a minute.'
+  }
+  return 'Metro is starting. Tap Refresh if the QR code does not appear.'
 })
 </script>
 
@@ -67,7 +74,7 @@ const statusLabel = computed(() => {
               >App Store</a>.
             </li>
             <li>
-              <span class="font-semibold text-slate-900">2. Same Wi‑Fi</span> — iPhone must be on your home network as the server (192.168.1.x).
+              <span class="font-semibold text-slate-900">2. Open the link</span> — works on Wi‑Fi or mobile data (served over HTTPS).
             </li>
             <li>
               <span class="font-semibold text-slate-900">3. Scan the QR</span> with the iPhone Camera app → tap <strong>Open in Expo Go</strong>.
@@ -114,8 +121,8 @@ const statusLabel = computed(() => {
           v-else
           class="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600"
         >
-          <p class="font-semibold text-slate-900">Expo Metro offline</p>
-          <p>Start the demo-expo service, then refresh.</p>
+          <p class="font-semibold text-slate-900">Starting Metro…</p>
+          <p>First visit starts the dev server. This can take up to a minute.</p>
           <button
             type="button"
             class="rounded-full border border-slate-200 px-5 py-2 font-semibold text-slate-700 hover:border-primary-500 hover:text-primary-600"
