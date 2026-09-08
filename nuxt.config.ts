@@ -84,14 +84,6 @@ export default defineNuxtConfig({
             'Modern e-commerce demo built with Nuxt 3 showcasing a responsive storefront, product detail pages, and a shopping cart experience.'
         }
       ],
-      link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
-        }
-      ],
       script: [
         {
           src: 'https://demo.live-server1.com/umami/script.js',
@@ -190,7 +182,10 @@ export default defineNuxtConfig({
       siteEntryUrl: env.NUXT_MOBILE_SITE_ENTRY_URL || 'https://demo.live-server1.com/trial',
     },
     confidence: {
-      clientSecret: env.NUXT_CONFIDENCE_CLIENT_SECRET || ''
+      clientSecret: env.NUXT_CONFIDENCE_CLIENT_SECRET || '',
+      region: env.NUXT_CONFIDENCE_REGION || 'eu',
+      // Point this at a local/sidecar resolver when hosting a China-side copy.
+      resolveBaseUrl: env.NUXT_CONFIDENCE_RESOLVE_BASE_URL || ''
     },
     receiptApiBase:
       env.NUXT_RECEIPT_API_BASE

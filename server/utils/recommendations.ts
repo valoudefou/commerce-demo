@@ -5,6 +5,7 @@ import type { H3Event } from 'h3'
 import type { Product } from '@/types/product'
 import { fetchProducts, findProductById } from '@/server/utils/products'
 import { getSelectedVendor } from '@/server/utils/vendors'
+import { proxiedImageUrl } from '@/utils/proxiedImage'
 
 type RawRecommendation = {
   id?: string | number
@@ -37,8 +38,6 @@ export type RecommendationResponse = {
   title: string
   items: RecommendationProduct[]
 }
-
-const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const BAD_VIEWED_ITEMS_PLACEMENT_TTL_MS = 1000 * 60 * 10
 const badViewedItemsPlacements = new Map<string, number>()
@@ -534,7 +533,7 @@ const normalizeItem = (
     price_before_discount: beforePriceValue ?? undefined,
     discountPercentage: discountValue ?? undefined,
     category: 'Recommendations',
-    image: item.img_link?.trim() || PLACEHOLDER_IMAGE,
+    image: proxiedImageUrl(item.img_link),
     rating: 4.8,
     highlights: ['Exclusive pick curated for you'],
     inStock: true,

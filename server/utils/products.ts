@@ -8,6 +8,7 @@ import type { Product } from '@/types/product'
 import { products as fallbackProducts } from '@/data/products'
 import { getSelectedVendor } from '@/server/utils/vendors'
 import { fetchUpstreamJson } from '@/server/utils/upstreamFetch'
+import { proxiedImageUrl } from '@/utils/proxiedImage'
 
 export type RemoteProduct = {
   id: string | number
@@ -77,8 +78,6 @@ type MemoryCacheEntry = {
 }
 
 const memoryCache = new Map<string, MemoryCacheEntry>()
-
-const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
 const normalizeTag = (value: unknown): string | null => {
   if (typeof value === 'string') {
@@ -294,19 +293,7 @@ const sanitizeVendor = (value: string | null | undefined) => {
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-const buildImageUrl = (value: string | null | undefined) => {
-  if (!value) {
-    return PLACEHOLDER_IMAGE
-  }
-
-  const trimmed = String(value).trim()
-  if (!trimmed) {
-    return PLACEHOLDER_IMAGE
-  }
-
-  // Use the original upstream image URL from the feed.
-  return trimmed
-}
+const buildImageUrl = (value: string | null | undefined) => proxiedImageUrl(value)
 
 const normalizeFallbackProduct = (product: Product): Product => ({
   ...product,
@@ -435,7 +422,7 @@ export const normalizeRemoteProduct = (raw: RemoteProduct): Product => {
     category_level3: sanitizeCategory(raw.category_level3),
     category_level4: sanitizeCategory(raw.category_level4),
     image: buildImageUrl(raw.images?.[0]?.url ?? raw.thumbnail),
-    thumbnail: raw.images?.[0]?.url ?? raw.thumbnail ?? undefined,
+    thumbnail: proxiedImageUrl(raw.images?.[0]?.url ?? raw.thumbnail),
     rating,
     highlights: highlightItems,
     inStock,
