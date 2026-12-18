@@ -122,7 +122,7 @@ export default defineNuxtConfig({
     // Proxy recommendations-api calls to the haproxy LB (.53 + .20 recommendations service).
     '/recommendations-api/**': { proxy: `${process.env.NUXT_RECOMMENDATIONS_API_TARGET || 'http://127.0.0.1:9016'}/**` },
 
-    // Cache public storefront pages at the edge to reduce Vercel SSR compute (/__fallback).
+    // Cache public catalog pages to reduce server-side rendering work.
     '/': { headers: { 'cache-control': 'private, no-store' } },
     '/products/**': { swr: 300 },
     '/categories/**': { swr: 300 },
@@ -151,7 +151,6 @@ export default defineNuxtConfig({
     '/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
 
     // Company-scoped storefront pages.
-    // Use `*` for the companyId segment and keep `**` only at the end to produce valid Vercel route regexes.
     '/v/*': { swr: 120 },
     '/v/*/products/**': { swr: 300 },
     '/v/*/categories': { swr: 300 },

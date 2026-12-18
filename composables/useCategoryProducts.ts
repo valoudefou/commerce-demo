@@ -128,8 +128,7 @@ export const useCategoryProducts = () => {
 
         response = await $fetch<PagedResponse>('/api/products/paged', {
           params,
-          // Avoid sending potentially huge third-party cookies
-          // which can cause 413/headers-too-large errors on Vercel.
+          // Omit cookies from the catalog request to keep its headers small.
           credentials: 'omit'
         })
         break

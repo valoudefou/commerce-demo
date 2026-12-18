@@ -3,7 +3,6 @@
 node_modules
 *.log
 data/products-cache.json
-.vercel
 
 # Local configuration and credential material
 .env
