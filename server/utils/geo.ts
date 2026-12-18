@@ -17,7 +17,6 @@ export type ResolvedCountry = {
 
 const GEO_HEADERS = [
   'cf-ipcountry',
-  'x-vercel-ip-country',
   'x-country-code',
   'cloudfront-viewer-country'
 ]

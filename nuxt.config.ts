@@ -136,7 +136,6 @@ export default defineNuxtConfig({
     '/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
 
     // Company-scoped storefront pages.
-    // Use `*` for the companyId segment and keep `**` only at the end to produce valid Vercel route regexes.
     '/v/*': { swr: 120 },
     '/v/*/products/**': { swr: 300 },
     '/v/*/categories': { swr: 300 },

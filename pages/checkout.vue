@@ -663,7 +663,7 @@ const fetchAddressSuggestions = async (query: string) => {
       '/api/getaddress/autocomplete',
       {
         params: { q: query },
-        // Avoid sending large third-party cookies to Vercel functions.
+        // The address lookup does not need cookies.
         credentials: 'omit'
       }
     )
@@ -698,7 +698,7 @@ const fetchAddressDetails = async (id: string, displayAddress: string) => {
       }>
       postcode?: string
     }>(`/api/getaddress/get/${encodeURIComponent(id)}`, {
-      // Avoid sending large third-party cookies to Vercel functions.
+      // The address lookup does not need cookies.
       credentials: 'omit'
     })
 
