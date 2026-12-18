@@ -40,7 +40,6 @@ export type RecommendationResponse = {
 
 const PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 
-const BAD_VIEWED_ITEMS_PLACEMENT_TTL_MS = 1000 * 60 * 10
 const badViewedItemsPlacements = new Map<string, number>()
 
 type RecommendationFilter = {
@@ -55,18 +54,6 @@ type RecommendationFilter = {
 }
 
 type StrategyNameMap = Record<RecommendationFilter['field'], string>
-
-
-const extractRecommendationId = (endpoint?: string | null) => {
-  if (!endpoint) return null
-  try {
-    const url = new URL(endpoint)
-    const segments = url.pathname.split('/').filter(Boolean)
-    return segments[segments.length - 1] ?? null
-  } catch {
-    return null
-  }
-}
 
 const overrideRecommendationId = (endpoint?: string, placementId?: string | null) => {
   if (!endpoint) return endpoint
@@ -395,7 +382,7 @@ const buildRecommendation422Fallbacks = (requestUrl: string) => {
   return unique
 }
 
-const ensureAbsoluteLink = (link: string | undefined, siteUrl?: string) => {
+const ensureAbsoluteLink = (link: string | undefined) => {
   if (!link) return undefined
 
   const trimmed = link.trim()
@@ -440,12 +427,11 @@ const normalizeItem = (
   index: number,
   catalog: Product[],
   fallbackIdSeed: () => number,
-  siteUrl?: string,
   vendorId?: string | null
 ): RecommendationProduct => {
   const name = item.name?.trim() || `Recommended product ${index + 1}`
   const normalizedName = name.toLowerCase()
-  const absoluteLink = ensureAbsoluteLink(item.link ?? item.absolute_link, siteUrl)
+  const absoluteLink = ensureAbsoluteLink(item.link ?? item.absolute_link)
   const recommendationId = normalizeRecommendationId(item.id)
   const sku = normalizeSku(item.sku)
   const sizes = normalizeStringList(item.size)
@@ -574,7 +560,6 @@ export const fetchRecommendations = async (
   const cartEndpoint = config.recommendations?.cartEndpoint
   const viewedItemsEndpoint = config.recommendations?.viewedItemsEndpoint
   const homepageEndpoint = config.recommendations?.homepageEndpoint
-  const siteUrl = config.recommendations?.siteUrl
   const strategyNames = config.recommendations?.strategyNames as
     | Partial<StrategyNameMap>
     | undefined
@@ -621,7 +606,6 @@ export const fetchRecommendations = async (
 	    lastRequestUrl = requestUrl
 	    const strategyField = activeFilter?.field ?? filter?.field ?? 'brand'
 	    const recommendationName = resolveStrategyTitle(strategyField, strategyNames)
-	    const recommendationId = extractRecommendationId(requestUrl)
 	    console.log('[Recommendations] Fetching feed', {
 	      endpoint: requestUrl,
 	      field: strategyField,
@@ -696,7 +680,7 @@ export const fetchRecommendations = async (
     const fallbackIdSeed = () => fallbackSeed++
 
     const normalizedItems = response.items
-      .map((item, index) => normalizeItem(item, index, catalog, fallbackIdSeed, siteUrl, selectedVendor))
+      .map((item, index) => normalizeItem(item, index, catalog, fallbackIdSeed, selectedVendor))
       .filter(
         (item, index, self) => self.findIndex((candidate) => candidate.id === item.id) === index
       )
@@ -762,8 +746,6 @@ export const fetchRecommendations = async (
     throw lastError
   } catch (error) {
     const statusCode = getStatusCode(error)
-    const failedRecommendationName = resolveStrategyTitle(filter?.field, strategyNames)
-    const failedRecommendationId = extractRecommendationId(lastRequestUrl)
 
   const shouldRetryWithoutCartContext =
     filter?.field === 'cart_products'
@@ -803,7 +785,6 @@ export const fetchSearchResultsRecommendations = async (
   const config = useRuntimeConfig()
   const apiKey = config.recommendations?.apiKey
   const endpoint = config.recommendations?.endpoint
-  const siteUrl = config.recommendations?.siteUrl
 
   const placementId = params.placementId?.trim()
   const searchResultIds = Array.isArray(params.searchResultIds)
@@ -937,7 +918,7 @@ export const fetchSearchResultsRecommendations = async (
   const fallbackIdSeed = () => fallbackSeed++
 
   const normalizedItems = response.items
-    .map((item, index) => normalizeItem(item, index, catalog, fallbackIdSeed, siteUrl, selectedVendor))
+    .map((item, index) => normalizeItem(item, index, catalog, fallbackIdSeed, selectedVendor))
     .filter(
       (item, index, self) => self.findIndex((candidate) => candidate.id === item.id) === index
     )

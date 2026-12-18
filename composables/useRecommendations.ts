@@ -183,8 +183,7 @@ const shouldServeStale = (state: RecommendationState) => {
 
 const fetchRecommendations = async (
   key: string,
-  params: RecommendationParams,
-  options: RefreshOptions = {}
+  params: RecommendationParams
 ) => {
   const requestKey = `reco:${key}`
 
@@ -282,7 +281,7 @@ export const useRecommendations = () => {
     markPerformance(startMark)
 
     try {
-      const data = await fetchRecommendations(key, params, options)
+      const data = await fetchRecommendations(key, params)
       if (currentRequest !== state.requestId) {
         return state
       }

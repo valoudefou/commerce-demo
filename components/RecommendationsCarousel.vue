@@ -253,13 +253,8 @@ const runtimeConfig = useRuntimeConfig()
 const strategyNames = runtimeConfig.public?.recommendations?.strategyNames as
   | Partial<Record<RecommendationField, string>>
   | undefined
-const strategyIds = runtimeConfig.public?.recommendations?.strategyIds as
-  | Partial<Record<RecommendationField, string>>
-  | undefined
 const getStrategyName = (field?: RecommendationField) =>
   (strategyNames?.[field ?? 'brand'] || strategyNames?.brand || 'Recommended for you')
-const getStrategyId = (field?: RecommendationField) =>
-  strategyIds?.[field ?? 'brand']
 
 const isArrayFilter = (field?: string) => field === 'cart_products' || field === 'viewed_items'
 

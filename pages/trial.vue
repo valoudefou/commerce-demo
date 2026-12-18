@@ -92,8 +92,6 @@ const { data } = await useAsyncData<{ data: Vendor[] }>(
   { server: true }
 )
 
-const vendorsLoaded = computed(() => (data.value?.data?.length ?? 0) > 0)
-
 const vendors = computed<Vendor[]>(() => {
   return data.value?.data ?? []
 })
@@ -109,10 +107,6 @@ const vendorNameById = computed<Record<string, string>>(() => {
     acc[vendor.id] = vendor.name
     return acc
   }, {})
-})
-
-const selectedVendorName = computed(() => {
-  return vendorNameById.value[selectedVendorId.value] || selectedVendorId.value
 })
 
 onMounted(() => {

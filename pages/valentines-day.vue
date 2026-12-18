@@ -541,7 +541,6 @@ import ValentinesProductCard from '@/components/ValentinesProductCard.vue'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc'
 
-const PRODUCTS_ENDPOINT = '/api/valentines-products'
 const PRICE_SLIDER_STEP = 1
 const PRICE_FALLBACK_MIN = 0
 const PRICE_FALLBACK_MAX = 500
@@ -553,11 +552,6 @@ const MERCH_CATEGORY_ID = 'Shoes'
 
 const route = useRoute()
 const router = useRouter()
-
-type ValentinesResponse = {
-  products?: Product[]
-  fetchedAt?: number
-}
 
 type SearchHit = {
   id: string | number
@@ -716,7 +710,6 @@ const priceMin = ref<number | null>(null)
 const priceMax = ref<number | null>(null)
 const sortOption = ref<SortOption>('featured')
 const giftSearch = ref('')
-const categorySearch = ref('')
 const brandSearch = ref('')
 const sizeSearch = ref('')
 const isFilterDrawerOpen = ref(false)
@@ -724,16 +717,7 @@ const autocompleteSuggestions = ref<string[]>([])
 const isAutocompleteLoading = ref(false)
 
 const showBrandSearch = computed(() => brandOptions.value.length > 10)
-const showCategorySearch = computed(() => categoryOptions.value.length > 10)
 const showSizeSearch = computed(() => sizeOptions.value.length > 10)
-
-const filteredCategoryOptions = computed(() => {
-  if (!showCategorySearch.value || !categorySearch.value.trim()) {
-    return categoryOptions.value
-  }
-  const query = categorySearch.value.toLowerCase()
-  return categoryOptions.value.filter((category) => category.toLowerCase().includes(query))
-})
 
 const filteredBrandOptions = computed(() => {
   if (!showBrandSearch.value || !brandSearch.value.trim()) {
@@ -922,7 +906,6 @@ const sortedProducts = computed(() => {
   return items
 })
 
-const totalHits = computed(() => filteredProducts.value.length)
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(filteredProducts.value.length / ITEMS_PER_BATCH))
 )
@@ -958,16 +941,6 @@ const hasActiveFilters = computed(
     || priceMax.value !== null
     || sortOption.value !== 'featured'
 )
-
-const toggleCategory = (category: string) => {
-  const next = new Set(selectedCategories.value)
-  if (next.has(category)) {
-    next.delete(category)
-  } else {
-    next.add(category)
-  }
-  selectedCategories.value = Array.from(next)
-}
 
 const toggleBrand = (brand: string) => {
   const next = new Set(selectedBrands.value)
@@ -1086,12 +1059,6 @@ const closeFilterDrawer = () => {
   isFilterDrawerOpen.value = false
 }
 
-const scrollToProducts = () => {
-  if (!import.meta.client) return
-  const target = document.getElementById('valentines-products')
-  target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 const loadMore = () => {
   if (!canLoadMore.value || pending.value) return
   currentPage.value += 1
@@ -1127,7 +1094,6 @@ const isSortOption = (value: string | undefined): value is SortOption => {
 let syncingFromRoute = false
 let searchTimeout: ReturnType<typeof setTimeout> | null = null
 let lastSearchKey = ''
-let autocompleteTimeout: ReturnType<typeof setTimeout> | null = null
 let autocompleteRequestId = 0
 
 const updateBrandOptions = (items: Product[]) => {
@@ -1313,17 +1279,6 @@ const performAutocomplete = async (input: string) => {
   }
 }
 
-const scheduleAutocomplete = (query: string) => {
-  if (!import.meta.client) return
-  if (autocompleteTimeout) {
-    clearTimeout(autocompleteTimeout)
-    autocompleteTimeout = null
-  }
-  autocompleteTimeout = setTimeout(() => {
-    void performAutocomplete(query)
-  }, 250)
-}
-
 const applySuggestion = (suggestion: string) => {
   const normalized = normalizeGiftQuery(suggestion)
   giftSearch.value = normalized
@@ -1429,7 +1384,7 @@ watch(
   }
 )
 
-watch(priceBounds, (bounds) => {
+watch(priceBounds, () => {
   if (priceMin.value !== null) {
     setPriceMin(priceMin.value)
   }
@@ -1442,10 +1397,6 @@ onBeforeUnmount(() => {
   if (searchTimeout) {
     clearTimeout(searchTimeout)
     searchTimeout = null
-  }
-  if (autocompleteTimeout) {
-    clearTimeout(autocompleteTimeout)
-    autocompleteTimeout = null
   }
   if (headlineSearchTimeout.value) {
     clearTimeout(headlineSearchTimeout.value)

@@ -33,13 +33,6 @@ import { CheckCircleIcon, ShoppingBagIcon } from '@heroicons/vue/24/solid'
 
 type NotificationType = 'success' | 'cart'
 
-interface Notification {
-  id: number
-  title: string
-  message: string
-  icon: Component
-}
-
 const icons: Record<NotificationType, Component> = {
   success: CheckCircleIcon,
   cart: ShoppingBagIcon
