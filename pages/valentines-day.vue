@@ -540,7 +540,6 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useCookie, useRoute, useRouter } from '#imports'
 
 import type { Product } from '@/types/product'
-import { proxiedImageUrl } from '@/utils/proxiedImage'
 import ValentinesDayRedesign from '@/components/ValentinesDayRedesign.vue'
 import ValentinesProductCard from '@/components/ValentinesProductCard.vue'
 
@@ -553,6 +552,7 @@ const PRICE_FALLBACK_MAX = 500
 const ITEMS_PER_BATCH = 24
 const SEARCH_ENDPOINT = '/api/merch'
 const SEARCH_HITS_PER_PAGE = 48
+const SEARCH_PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 const MERCH_CATEGORY_ID = 'Shoes'
 const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
 
@@ -738,7 +738,7 @@ const normalizeSearchProduct = (hit: SearchHit, index: number): Product => {
     price_before_discount: beforePrice ?? undefined,
     discountPercentage: discountPercentage ?? undefined,
     category: primaryCategory,
-    image: proxiedImageUrl(hit.img_link),
+    image: hit.img_link?.trim() || SEARCH_PLACEHOLDER_IMAGE,
     rating,
     highlights: ['Editor pick', 'Great for gifting'],
     inStock: true,

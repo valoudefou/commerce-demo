@@ -785,7 +785,6 @@ import {
 } from '@heroicons/vue/24/solid'
 
 import type { Product } from '@/types/product'
-import { proxiedImageUrl } from '@/utils/proxiedImage'
 
 interface ApiSearchHit {
   id: number | string
@@ -1130,7 +1129,7 @@ const normalizeStringList = (value: unknown): string[] => {
 const normalizeHit = (hit: ApiSearchHit): SearchHit => ({
   id: String(hit.id),
   name: hit.name?.trim() || hit.title?.trim() || 'Product',
-  image: proxiedImageUrl(hit.img_link),
+  image: hit.img_link || FALLBACK_IMAGE,
   link: hit.link || `/products/${hit.id}`,
   beforePrice: normalizePrice(hit.beforePrice)
     ?? normalizePrice(hit.before_price)
