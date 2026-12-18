@@ -114,9 +114,9 @@ export default defineNuxtConfig({
     // Proxy recommendations-api calls to the haproxy LB (.53 + .20 recommendations service).
     '/recommendations-api/**': { proxy: `${process.env.NUXT_RECOMMENDATIONS_API_TARGET || 'http://127.0.0.1:9016'}/**` },
 
-    // Homepage uses per-user feature flags resolved during SSR; disable caching.
-    // Other public storefront pages are cached at the edge to reduce Vercel SSR compute.
+    // The homepage evaluates feature flags per visitor during SSR.
     '/': { headers: { 'cache-control': 'private, no-store' } },
+    // Catalog pages can use stale-while-revalidate.
     '/products/**': { swr: 300 },
     '/categories/**': { swr: 300 },
     '/brands/**': { swr: 300 },
