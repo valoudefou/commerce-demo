@@ -1,6 +1,6 @@
 <template>
-  <template v-if="!isRedesignEnabled">
-  <div class="space-y-10">
+  <ValentinesDayRedesign v-if="showRedesign" />
+  <div v-else class="space-y-10">
     <section class="space-y-4">
       <div class="rounded-3xl bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 p-6 shadow-sm ring-1 ring-rose-100 sm:p-10">
 	        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -531,8 +531,6 @@
       </div>
     </Transition>
   </div>
-  </template>
-  <ValentinesDayRedesign v-else :products="allProducts" />
 </template>
 
 <script setup lang="ts">
@@ -545,6 +543,7 @@ import ValentinesProductCard from '@/components/ValentinesProductCard.vue'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc'
 
+const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
 const PRODUCTS_ENDPOINT = '/api/valentines-products'
 const PRICE_SLIDER_STEP = 1
 const PRICE_FALLBACK_MIN = 0
@@ -554,7 +553,6 @@ const SEARCH_ENDPOINT = '/api/merch'
 const SEARCH_HITS_PER_PAGE = 48
 const SEARCH_PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 const MERCH_CATEGORY_ID = 'Shoes'
-const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
 
 const route = useRoute()
 const router = useRouter()
@@ -597,8 +595,8 @@ if (!visitorIdCookie.value) {
 }
 
 const visitorId = computed(() => visitorIdCookie.value || '')
-const { data: flagsData } = useConfidenceFlags(visitorId)
-const isRedesignEnabled = computed(() => flagsData.value?.flags?.['valentines-day-redesign']?.enabled ?? false)
+const { data: confidenceFlags } = await useConfidenceFlags(visitorId)
+const showRedesign = computed(() => confidenceFlags.value?.flags['valentines-day-redesign']?.enabled === true)
 
 type ValentinesResponse = {
   products?: Product[]
@@ -1124,6 +1122,7 @@ const fetchSearchResultsRecommendations = async () => {
 watch(
   () => visibleProductIds.value.join(','),
   () => {
+    if (showRedesign.value) return
     void fetchSearchResultsRecommendations()
   }
 )
@@ -1412,6 +1411,10 @@ const syncStateFromQuery = async () => {
 }
 
 const ensureInitialLoad = async () => {
+  if (showRedesign.value) {
+    pending.value = false
+    return
+  }
   await syncStateFromQuery()
   if (!allProducts.value.length) {
     await fetchValentinesProducts()
@@ -1424,6 +1427,7 @@ const ensureInitialLoad = async () => {
 void ensureInitialLoad()
 
 watch(giftSearch, (value) => {
+  if (showRedesign.value) return
   const term = normalizeGiftQuery(value)
   if (!term) {
     void performAutocomplete('')
@@ -1433,6 +1437,7 @@ watch(giftSearch, (value) => {
 })
 
 watch(headlineWord, () => {
+  if (showRedesign.value) return
   const value = headlineWord.value.trim()
   if (!value) {
     scheduleHeadlineSearch()
@@ -1455,9 +1460,13 @@ const queryState = computed(() => ({
   sort: sortOption.value !== 'featured' ? sortOption.value : undefined
 }))
 
-watch(() => route.query, syncStateFromQuery)
+watch(() => route.query, () => {
+  if (showRedesign.value) return
+  void syncStateFromQuery()
+})
 
 watch(queryState, (next) => {
+  if (showRedesign.value) return
   if (syncingFromRoute) return
   const cleaned = Object.fromEntries(
     Object.entries(next).filter(([, value]) => value !== undefined)
@@ -1468,12 +1477,14 @@ watch(queryState, (next) => {
 watch(
   () => JSON.stringify(queryState.value),
   () => {
+    if (showRedesign.value) return
     currentPage.value = 0
     lastSearchKey = ''
   }
 )
 
 watch(priceBounds, (bounds) => {
+  if (showRedesign.value) return
   if (priceMin.value !== null) {
     setPriceMin(priceMin.value)
   }

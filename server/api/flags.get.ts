@@ -1,16 +1,23 @@
 import { getConfidence } from '@/server/utils/confidence'
+import { resolveRequestCountry } from '@/server/utils/geo'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const query = getQuery(event)
   const visitorId = String(query.visitorId || '')
   const pageUrl = String(query.pageUrl || '')
+  const { country, source: countrySource } = resolveRequestCountry(event)
 
-  const confidence = getConfidence(config.confidence.clientSecret)
+  const confidence = getConfidence({
+    secret: config.confidence.clientSecret,
+    region: config.confidence.region,
+    resolveBaseUrl: config.confidence.resolveBaseUrl
+  })
   const ctx = confidence.withContext({
     targeting_key: visitorId,
     visitor_id: visitorId,
     page_url: pageUrl,
+    ...(country ? { country } : {})
   })
 
   const enabled = await ctx.getFlag('homepage-banner.enabled', false)
@@ -20,6 +27,8 @@ export default defineEventHandler(async (event) => {
 
   return {
     visitorId,
+    country,
+    countrySource,
     flags: {
       'homepage-banner': { enabled, message },
       'valentines-day-redesign': { enabled: valentinesRedesign },
