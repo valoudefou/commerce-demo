@@ -309,7 +309,7 @@ watch(
   () => product.value?.id,
   () => {
     const sizes = product.value?.sizes ?? []
-    selectedSize.value = sizes.length === 1 ? sizes[0] : null
+    selectedSize.value = sizes.length === 1 ? sizes[0] ?? null : null
     sizeError.value = false
   },
   { immediate: true }

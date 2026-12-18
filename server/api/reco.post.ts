@@ -1,5 +1,5 @@
 import { createError } from '#imports'
-import { useStorage } from 'nitropack/runtime'
+import { useStorage } from 'nitro/storage'
 import { getRequestHeader, readBody, setResponseHeader } from 'h3'
 
 import { fetchRecommendations, type RecommendationResponse } from '@/server/utils/recommendations'
@@ -106,7 +106,7 @@ export default defineEventHandler(async (event) => {
 
   const storage = useStorage('reco')
   const now = Date.now()
-  const shouldCache = !process.dev
+  const shouldCache = !import.meta.dev
 
   if (shouldCache) {
     const cached = await storage.getItem<{ payload: RecommendationResponse; expiresAt: number }>(

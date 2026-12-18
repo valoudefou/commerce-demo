@@ -20,5 +20,5 @@ jobs:
           command_timeout: 30m
           script: |
             cd /opt/demo
-            export PATH=/home/ubuntu/.local/node20/bin:$PATH
+            export PATH=/home/ubuntu/.local/node22/bin:$PATH
             bash deploy.sh

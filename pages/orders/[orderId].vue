@@ -96,7 +96,8 @@ const {
   pending,
   error,
   refresh
-} = await useFetch<OrderResponse>(orderUrl, {
+} = await useFetch<OrderResponse | null>(orderUrl, {
+  default: () => null,
   baseURL: apiBase,
   key: `order:${orderId.value}`,
   immediate: false,

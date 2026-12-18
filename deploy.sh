@@ -3,7 +3,7 @@ set -e
 
 cd /opt/demo
 
-export PATH=/home/ubuntu/.local/node20/bin:$PATH
+export PATH=/home/ubuntu/.local/node22/bin:$PATH
 export NUXT_TELEMETRY_DISABLED=1
 
 git fetch origin

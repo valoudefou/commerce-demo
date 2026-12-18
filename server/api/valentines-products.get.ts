@@ -78,8 +78,8 @@ export default defineEventHandler(async (event) => {
 
   try {
     for (let page = 1; page <= MAX_PAGES; page += 1) {
-      const response: RemoteResponse | RemoteProduct[] = await $fetch(productsEndpoint, {
-        params: { limit: PAGE_SIZE, ...(cursor ? { cursor } : {}), ...(vendorId ? { vendorId } : {}) }
+      const response: RemoteResponse | RemoteProduct[] = await $fetch<RemoteResponse | RemoteProduct[]>(productsEndpoint, {
+        query: { limit: PAGE_SIZE, ...(cursor ? { cursor } : {}), ...(vendorId ? { vendorId } : {}) }
       })
       const batch = normalizeResponse(response)
       if (batch.length === 0) {
@@ -101,8 +101,8 @@ export default defineEventHandler(async (event) => {
     }
 
     if (curated.length === 0) {
-      const fallbackResponse: RemoteResponse | RemoteProduct[] = await $fetch(productsEndpoint, {
-        params: { limit: FALLBACK_LIMIT, ...(vendorId ? { vendorId } : {}) }
+      const fallbackResponse: RemoteResponse | RemoteProduct[] = await $fetch<RemoteResponse | RemoteProduct[]>(productsEndpoint, {
+        query: { limit: FALLBACK_LIMIT, ...(vendorId ? { vendorId } : {}) }
       })
       const fallbackBatch = normalizeResponse(fallbackResponse)
       curated.push(...fallbackBatch.map(normalizeRemoteProduct))

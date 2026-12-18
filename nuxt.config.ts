@@ -73,6 +73,8 @@ const defaultStrategyIds = {
 } as const
 
 export default defineNuxtConfig({
+  srcDir: '.',
+  nitroLegacy: true,
   app: {
     head: {
       title: 'Commerce Demo',
@@ -81,7 +83,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Modern e-commerce demo built with Nuxt 3 showcasing a responsive storefront, product detail pages, and a shopping cart experience.'
+            'Modern e-commerce demo built with Nuxt showcasing a responsive storefront, product detail pages, and a shopping cart experience.'
         }
       ]
     }
@@ -136,36 +138,36 @@ export default defineNuxtConfig({
     '/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
 
     // Company-scoped storefront pages.
-    '/v/*': { swr: 120 },
-    '/v/*/products/**': { swr: 300 },
-    '/v/*/categories': { swr: 300 },
-    '/v/*/brands/**': { swr: 300 },
-    '/v/*/valentines-day': { swr: 300 },
-    '/v/*/trial': { swr: 300 },
+    '/v/:vendor': { swr: 120 },
+    '/v/:vendor/products/**': { swr: 300 },
+    '/v/:vendor/categories': { swr: 300 },
+    '/v/:vendor/brands/**': { swr: 300 },
+    '/v/:vendor/valentines-day': { swr: 300 },
+    '/v/:vendor/trial': { swr: 300 },
 
-    '/v/companyId/*': { swr: 120 },
-    '/v/companyId/*/products/**': { swr: 300 },
-    '/v/companyId/*/categories': { swr: 300 },
-    '/v/companyId/*/brands/**': { swr: 300 },
-    '/v/companyId/*/valentines-day': { swr: 300 },
-    '/v/companyId/*/trial': { swr: 300 },
+    '/v/companyId/:vendor': { swr: 120 },
+    '/v/companyId/:vendor/products/**': { swr: 300 },
+    '/v/companyId/:vendor/categories': { swr: 300 },
+    '/v/companyId/:vendor/brands/**': { swr: 300 },
+    '/v/companyId/:vendor/valentines-day': { swr: 300 },
+    '/v/companyId/:vendor/trial': { swr: 300 },
 
     // Company-scoped user-specific flows.
-    '/v/*/cart': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/checkout': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/orders': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/orders/**': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/order-confirmation': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/order-confirmation/**': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
-    '/v/*/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/cart': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/checkout': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/orders': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/orders/**': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/order-confirmation': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/order-confirmation/**': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
+    '/v/:vendor/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } },
 
-    '/v/companyId/*/cart': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/checkout': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/orders': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/orders/**': { headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/order-confirmation': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/order-confirmation/**': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
-    '/v/companyId/*/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } }
+    '/v/companyId/:vendor/cart': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/checkout': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/orders': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/orders/**': { headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/order-confirmation': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/order-confirmation/**': { ssr: false, headers: { 'cache-control': 'private, no-store' } },
+    '/v/companyId/:vendor/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } }
   },
   runtimeConfig: {
     mobile: {
@@ -250,7 +252,15 @@ export default defineNuxtConfig({
   },
   nitro: {
     compatibilityDate: '2026-02-04',
-    experimental: {
+    cache: {
+      defaults: {
+        // Keep storefront preferences and query filters in Nitro's cache key.
+        allowCookies: ['abt_vendor', 'abt_currency', 'storefront-country'],
+        allowQuery: true,
+        sendCacheControl: false
+      }
+    },
+    features: {
       websocket: true
     }
   },

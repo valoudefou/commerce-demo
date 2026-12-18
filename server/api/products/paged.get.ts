@@ -183,7 +183,7 @@ export default defineEventHandler(async (event) => {
           ?.response?.headers?.get?.('retry-after')
         const retryAfterSeconds = retryAfterHeader ? Number.parseInt(retryAfterHeader, 10) : Number.NaN
         if (Number.isFinite(retryAfterSeconds)) {
-          setResponseHeader(event, 'retry-after', retryAfterSeconds)
+          setResponseHeader(event, 'retry-after', String(retryAfterSeconds))
           await new Promise((resolve) => setTimeout(resolve, retryAfterSeconds * 1000))
         }
         attempt += 1
@@ -216,17 +216,17 @@ export default defineEventHandler(async (event) => {
       brandId !== 'All'
         ? Promise.resolve(deriveCategories(products))
         : $fetch<{ data?: Array<{ id?: string | null }> }>(`${base}/categories`, {
-          params: vendorId ? { vendorId, limit: 100000 } : { limit: 100000 }
+          query: vendorId ? { vendorId, limit: 100000 } : { limit: 100000 }
         })
           .then((payload) => (payload?.data ?? []).map((item) => String(item?.id ?? '').trim()).filter(Boolean))
           .catch(() => []),
       (vendorId
         ? $fetch<{ data?: Array<{ id?: string | null }> }>(
           `${base}/vendors/${encodeURIComponent(vendorId)}/brands`,
-          { params: { limit: 100000 } }
+          { query: { limit: 100000 } }
         )
         : $fetch<{ data?: Array<{ id?: string | null }> }>(`${base}/brands`, {
-          params: { limit: 100000 }
+          query: { limit: 100000 }
         }))
         .then((payload) => (payload?.data ?? []).map((item) => String(item?.id ?? '').trim()).filter(Boolean))
         .catch(() => [])

@@ -348,7 +348,7 @@ const placementId = computed(() => {
 const recommendationParams = computed<RecommendationParams>(() => {
   const field = activeFilterField.value
   const routeVendor =
-    typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
+    'companyId' in route.params && typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
   const vendorId = routeVendor || activeVendor.value?.trim() || null
   const base: RecommendationParams = {
     filterField: field,

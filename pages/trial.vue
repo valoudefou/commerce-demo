@@ -88,7 +88,7 @@ type Vendor = {
 
 const { data } = await useAsyncData<{ data: Vendor[] }>(
   'trial-vendors',
-  () => $fetch<{ data: Vendor[] }>('/api/vendors', { params: { fresh: 1 } }),
+  () => $fetch<{ data: Vendor[] }>('/api/vendors', { query: { fresh: 1 } }),
   { server: true }
 )
 
@@ -216,14 +216,13 @@ const onVendorSubmit = () => {
   if (!vendorQuery.value || pendingVendorId.value) return
 
   const matches = findVendorMatches(vendorQuery.value)
-  if (matches.length === 0) {
+  const [first, second] = matches
+  if (!first) {
     vendorError.value = ''
     void selectVendor(safeDecode(vendorQuery.value))
     return
   }
 
-  const first = matches[0]
-  const second = matches[1]
   if (second && first.score === second.score) {
     vendorError.value = `Multiple catalogs found: ${matches
       .slice(0, 3)

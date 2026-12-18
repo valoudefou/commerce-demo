@@ -583,7 +583,7 @@ export const fetchProducts = async (event?: H3Event): Promise<Product[]> => {
     const products = await fetchRemoteProducts(
       base,
       vendorId ? { vendorId } : {},
-      { maxPages: process.dev ? PRELOAD_MAX_PAGES_DEV : PRELOAD_MAX_PAGES_PROD }
+      { maxPages: import.meta.dev ? PRELOAD_MAX_PAGES_DEV : PRELOAD_MAX_PAGES_PROD }
     )
     console.info(`${LOG_PREFIX} upstream response`, {
       url: `${base}/products`,
@@ -679,10 +679,10 @@ export const fetchProductBrands = async (event?: H3Event): Promise<string[]> => 
     const response = vendorId
       ? await $fetch<{ data?: Array<{ id?: string | null }> }>(
         `${base}/vendors/${encodeURIComponent(vendorId)}/brands`,
-        { params: { limit: 100000 } }
+        { query: { limit: 100000 } }
       )
       : await $fetch<{ data?: Array<{ id?: string | null }> }>(`${base}/brands`, {
-        params: { limit: 100000 }
+        query: { limit: 100000 }
       })
     const brands = response?.data ?? []
     return brands

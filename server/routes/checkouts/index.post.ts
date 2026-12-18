@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     || 'https://demo.live-server1.com/store-api'
 
   try {
-    const body = await readBody<unknown>(event).catch(() => undefined)
+    const body = await readBody<Record<string, unknown>>(event).catch(() => undefined)
     const upstream = await $fetch.raw<unknown>('/checkouts', {
       baseURL,
       method: 'POST',

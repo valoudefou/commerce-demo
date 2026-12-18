@@ -662,7 +662,7 @@ const fetchAddressSuggestions = async (query: string) => {
     const data = await $fetch<{ suggestions?: Array<{ id: string; address: string }> }>(
       '/api/getaddress/autocomplete',
       {
-        params: { q: query },
+        query: { q: query },
         // The address lookup does not need cookies.
         credentials: 'omit'
       }
@@ -740,7 +740,7 @@ const canConfirm = computed(
 
 const selectAddressSuggestion = (suggestion: { id: string; address: string }) => {
   suppressAutocomplete.value = true
-  const [street] = suggestion.address.split(',')
+  const [street = ''] = suggestion.address.split(',')
   addressInput.value = street.trim()
   addressSuggestions.value = []
   void fetchAddressDetails(suggestion.id, suggestion.address)
@@ -836,7 +836,7 @@ const confirmAndPay = () => {
               : ''
             if (!publicId) return '/order-confirmation'
             const encodedPublicId = encodeURIComponent(publicId)
-            const companyIdParam = route.params.companyId
+            const companyIdParam = 'companyId' in route.params ? route.params.companyId : undefined
             const companyId = Array.isArray(companyIdParam) ? String(companyIdParam[0] ?? '') : String(companyIdParam ?? '')
             if (route.path.startsWith('/v/companyId/') && companyId) {
               return `/v/companyId/${encodeURIComponent(companyId)}/order-confirmation/${encodedPublicId}`

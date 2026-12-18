@@ -16,7 +16,7 @@ async function ensureLogDir() {
 export default defineEventHandler(async (event) => {
   let body: Record<string, unknown>
   try {
-    body = await readBody(event)
+    body = (await readBody<Record<string, unknown>>(event)) ?? {}
   } catch {
     setResponseStatus(event, 400)
     return

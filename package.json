@@ -11,10 +11,13 @@
   },
   "dependencies": {
     "@heroicons/vue": "^2.1.5",
-    "nuxt": "^3.11.1",
+    "nuxt": "5.0.0-alpha.0",
     "qrcode": "^1.5.4",
     "web-vitals": "^5.2.0",
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "nitro": "3.0.261211-rc",
+    "vue": "^3.5.0",
+    "vue-router": "^5.5.1"
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.12.2",
@@ -25,6 +28,9 @@
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
     "typescript": "^5.9.3",
-    "vue-tsc": "^2.2.12"
+    "vue-tsc": "^3.4.3"
+  },
+  "engines": {
+    "node": ">=22.22.0"
   }
 }

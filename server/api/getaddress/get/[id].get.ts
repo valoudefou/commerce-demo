@@ -25,7 +25,7 @@ export default defineEventHandler(async (event) => {
       }>
       postcode?: string
     }>(`https://api.getaddress.io/get/${encodeURIComponent(id)}`, {
-      params: {
+      query: {
         'api-key': apiKey
       }
     })

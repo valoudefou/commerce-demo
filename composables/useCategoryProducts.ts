@@ -75,7 +75,7 @@ export const useCategoryProducts = () => {
     const cursor = append ? nextCursorByFilter.value[filterKey] ?? '' : ''
     const requestPage = append ? page.value + 1 : 1
     const routeVendor =
-      typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
+      'companyId' in route.params && typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
     const vendorId = routeVendor || activeVendor.value?.trim() || ''
 
     const cacheKey = [
@@ -127,7 +127,7 @@ export const useCategoryProducts = () => {
         }
 
         response = await $fetch<PagedResponse>('/api/products/paged', {
-          params,
+          query: params,
           // Omit cookies from the catalog request to keep its headers small.
           credentials: 'omit'
         })

@@ -245,11 +245,11 @@ const cartCategories = computed<string[]>(() => {
 
 const addedToCartProductId = computed<string | number | null>(() => {
   const ids = cartProductIds.value
-  return ids.length ? ids[ids.length - 1] : null
+  return ids.at(-1) ?? null
 })
 
 const vendorId = computed(() => {
-  const routeVendor = typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
+  const routeVendor = 'companyId' in route.params && typeof route.params.companyId === 'string' ? route.params.companyId.trim() : ''
   return routeVendor || activeVendor.value?.trim() || null
 })
 

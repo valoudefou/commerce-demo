@@ -10,7 +10,7 @@ type UpstreamFetchOptions = {
 
 const execFileAsync = promisify(execFile)
 
-const shouldUseCurlFallback = () => process.dev || process.env.NUXT_UPSTREAM_CURL === '1'
+const shouldUseCurlFallback = () => import.meta.dev || process.env.NUXT_UPSTREAM_CURL === '1'
 
 const buildUrl = (base: string, pathname: string, params?: UpstreamFetchOptions['params']) => {
   const url = new URL(pathname, base.endsWith('/') ? base : `${base}/`)

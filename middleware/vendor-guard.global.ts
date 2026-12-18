@@ -33,7 +33,7 @@ export default defineNuxtRouteMiddleware((to) => {
     return
   }
 
-  const paramVendor = typeof to.params.companyId === 'string' ? to.params.companyId.trim() : ''
+  const paramVendor = 'companyId' in to.params && typeof to.params.companyId === 'string' ? to.params.companyId.trim() : ''
   if (paramVendor) {
     const vendorCookie = useCookie<string | null>('abt_vendor')
     if (vendorCookie.value !== paramVendor) {

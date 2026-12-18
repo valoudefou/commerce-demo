@@ -123,7 +123,7 @@ const route = useRoute()
 const { items, subtotal, updateQuantity, removeItem } = useCart()
 const { formatCurrency } = useSiteCurrency()
 
-const companyIdParam = computed(() => route.params.companyId)
+const companyIdParam = computed(() => 'companyId' in route.params ? route.params.companyId : undefined)
 const companyId = computed(() => {
   const raw = companyIdParam.value
   return Array.isArray(raw) ? String(raw[0] ?? '') : String(raw ?? '')

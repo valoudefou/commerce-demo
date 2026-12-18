@@ -374,7 +374,7 @@ const publicId = computed(() => {
 })
 
 const companyId = computed(() => {
-  const value = route.params.companyId
+  const value = 'companyId' in route.params ? route.params.companyId : undefined
   if (Array.isArray(value)) return String(value[0] ?? '')
   return String(value ?? '')
 })

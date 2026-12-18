@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     return await $fetch<{ suggestions?: Array<{ id: string; address: string }> }>(
       `https://api.getaddress.io/autocomplete/${encodeURIComponent(q)}`,
       {
-        params: {
+        query: {
           'api-key': apiKey,
           all: 'true'
         }

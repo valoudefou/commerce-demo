@@ -147,7 +147,7 @@ export const useProducts = () => {
 
     try {
       const response = await $fetch<{ products: Product[] }>('/api/products/search', {
-        params: { q: trimmed }
+        query: { q: trimmed }
       })
 
       searchResults.value = response.products
