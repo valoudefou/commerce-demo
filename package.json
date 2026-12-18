@@ -13,12 +13,14 @@
     "@heroicons/vue": "^2.1.5",
     "@spotify-confidence/sdk": "^0.3.19",
     "nuxt": "^3.11.1",
+    "qrcode": "^1.5.4",
     "web-vitals": "^5.2.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.12.2",
     "@types/node": "^25.0.8",
+    "@types/qrcode": "^1.5.6",
     "@types/ws": "^8.18.1",
     "@vue/tsconfig": "^0.5.1",
     "autoprefixer": "^10.4.19",

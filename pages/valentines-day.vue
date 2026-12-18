@@ -535,7 +535,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute, useRouter } from '#imports'
+import { useCookie, useRoute, useRouter } from '#imports'
 
 import type { Product } from '@/types/product'
 import ValentinesDayRedesign from '@/components/ValentinesDayRedesign.vue'

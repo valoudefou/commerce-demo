@@ -1,3 +1,4 @@
+// Last build trigger: 2026-07-16
 // https://nuxt.com/docs/api/configuration/nuxt-config
 const env =
   ((globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env) ||
@@ -128,6 +129,9 @@ export default defineNuxtConfig({
     '/brands/**': { swr: 300 },
     '/valentines-day': { swr: 300 },
     '/trial': { swr: 300 },
+    '/mobile': { headers: { 'cache-control': 'private, no-store' } },
+    '/api/mobile/**': { headers: { 'cache-control': 'private, no-store' } },
+    '/api/health': { headers: { 'cache-control': 'private, no-store' } },
 
     // Never cache user-specific flows.
     '/cart': { headers: { 'cache-control': 'private, no-store' } },
@@ -180,6 +184,11 @@ export default defineNuxtConfig({
     '/v/companyId/*/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } }
   },
   runtimeConfig: {
+    mobile: {
+      expoPrimaryHost: env.NUXT_MOBILE_EXPO_PRIMARY_HOST || '192.168.1.53',
+      expoBackupHost: env.NUXT_MOBILE_EXPO_BACKUP_HOST || '192.168.1.63',
+      siteEntryUrl: env.NUXT_MOBILE_SITE_ENTRY_URL || 'https://demo.live-server1.com/trial',
+    },
     confidence: {
       clientSecret: env.NUXT_CONFIDENCE_CLIENT_SECRET || ''
     },
