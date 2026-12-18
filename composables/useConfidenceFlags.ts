@@ -7,11 +7,15 @@ export interface HomepageBannerFlag {
   message: string
 }
 
+export interface ValentinesDayRedesignFlag {
+  enabled: boolean
+}
+
 export interface ConfidenceFlagsResponse {
   visitorId: string
   flags: {
     'homepage-banner'?: HomepageBannerFlag
-    'valentines-day-redesign'?: { enabled: boolean }
+    'valentines-day-redesign'?: ValentinesDayRedesignFlag
     'sticky-checkout-button'?: { enabled: boolean }
   }
 }
