@@ -1,6 +1,10 @@
 <template>
   <div>
-    <header ref="headerRef" class="fixed inset-x-0 top-0 z-40 bg-white/90 backdrop-blur">
+    <header
+      ref="headerRef"
+      class="fixed inset-x-0 z-40 bg-white/90 backdrop-blur"
+      :style="{ top: headerTopOffset }"
+    >
       <nav class="mx-auto flex max-w-7xl items-center px-4 py-4 sm:px-6 lg:px-8">
         <NuxtLink
           to="/"
@@ -875,6 +879,12 @@ const PRICE_SLIDER_MAX = 500
 const PRICE_SLIDER_STEP = 5
 const SEARCH_HITS_PER_PAGE = 24
 
+const props = withDefaults(defineProps<{
+  topOffset?: string
+}>(), {
+  topOffset: '0px'
+})
+
 const cart = useCart()
 const { totalItems } = cart
 const activeVendor = useState<string>('active-vendor', () => '')
@@ -970,6 +980,7 @@ const disconnectInfiniteScrollObserver = () => {
 }
 
 const hasMinimumQuery = computed(() => searchQuery.value.trim().length >= 2)
+const headerTopOffset = computed(() => props.topOffset)
 const isDesktop = computed(() => viewportWidth.value >= 1024)
 const hasCustomPriceRange = computed(
   () => selectedPriceMin.value > PRICE_SLIDER_MIN || selectedPriceMax.value < PRICE_SLIDER_MAX
@@ -1578,9 +1589,11 @@ watch(
 )
 
 const updateOverlayOffset = () => {
-  const height = headerRef.value?.getBoundingClientRect().height
-  overlayOffset.value = height ? `${height}px` : '4.5rem'
+  const rect = headerRef.value?.getBoundingClientRect()
+  overlayOffset.value = rect ? `${Math.max(0, rect.bottom)}px` : `calc(${props.topOffset} + 4.5rem)`
 }
+
+watch(headerTopOffset, () => nextTick(updateOverlayOffset))
 
 const handleResize = () => {
   viewportWidth.value = window.innerWidth
