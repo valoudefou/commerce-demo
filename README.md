@@ -72,7 +72,7 @@ Recommendations run only on K3s, with one replica per private host. K3s restarts
 flowchart LR
     Browser["Browser events and Web Vitals"] -->|"Via the Nuxt relay"| Collector["OpenTelemetry Collector"]
     Apps["Commerce services, including recommendations"] --> Collector
-    Logs["Nginx and Kubernetes logs"] -->|"Via log collectors"| Collector
+    Logs["Gateway and backend logs"] -->|"Via log collectors"| Collector
     Collector --> Loki[("Loki<br/>Logs and browser events")]
     Collector --> Tempo[("Tempo<br/>Request traces")]
     Collector -->|"Scraped metrics"| Prometheus[("Prometheus<br/>Metrics")]
@@ -82,7 +82,9 @@ flowchart LR
     Prometheus --> Grafana
 ```
 
-Grafana shows service health, checkout and receipt activity, Sheets delivery outcomes, and browser analytics. An Nginx request ID links an access log entry to its sampled Tempo trace so you can follow a slow or failed request.
+Grafana shows service health, checkout and receipt activity, Sheets delivery outcomes, and browser analytics.
+
+To investigate a slow or failed request, select its Nginx request ID in Grafana. Nuxt forwards that ID and the OpenTelemetry trace context to the recommendation and order services. Grafana filters Loki to the gateway entry and any backend logs carrying the ID, and shows the Tempo trace when it was sampled. The Collector preserves validated correlation IDs while sanitizing log messages.
 
 ## How checkout works
 
