@@ -170,6 +170,8 @@ export default defineNuxtConfig({
     '/v/companyId/:vendor/api/receipt/**': { headers: { 'cache-control': 'private, no-store' } }
   },
   runtimeConfig: {
+    ordersInternalApiBase: env.NUXT_ORDER_API_TARGET || '',
+    recommendationsInternalApiBase: env.NUXT_RECOMMENDATIONS_API_TARGET || '',
     mobile: {
       expoPrimaryHost: env.NUXT_MOBILE_EXPO_PRIMARY_HOST || '192.168.1.53',
       expoBackupHost: env.NUXT_MOBILE_EXPO_BACKUP_HOST || '192.168.1.63',

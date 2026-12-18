@@ -1,15 +1,19 @@
 import { readBody } from 'h3'
 
 import type { CreateOrderRequest, Order } from '@/types/order'
+import { getCommerceRequestId } from '@/server/utils/requestCorrelation'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
   const body = await readBody<CreateOrderRequest>(event)
+  const requestId = getCommerceRequestId(event)
+  const internalApiBase = typeof config.ordersInternalApiBase === 'string' ? config.ordersInternalApiBase : ''
 
   try {
     const upstream = await $fetch.raw<Order>('/orders', {
-      baseURL: config.public.ordersApiBase,
+      baseURL: internalApiBase || config.public.ordersApiBase,
       method: 'POST',
+      headers: internalApiBase && requestId ? { 'X-Request-ID': requestId } : undefined,
       body
     })
 

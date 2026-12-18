@@ -5,6 +5,7 @@ import type { H3Event } from 'h3'
 import type { Product } from '@/types/product'
 import { fetchProducts, findProductById } from '@/server/utils/products'
 import { getSelectedVendor } from '@/server/utils/vendors'
+import { getCommerceRequestId } from '@/server/utils/requestCorrelation'
 
 type RawRecommendation = {
   id?: string | number
@@ -595,6 +596,7 @@ export const fetchRecommendations = async (
     })
   }
 
+  const requestId = getCommerceRequestId(event)
   let lastRequestUrl: string | null = null
   const selectedVendor = await getSelectedVendor(event)
 
@@ -606,18 +608,31 @@ export const fetchRecommendations = async (
 	    lastRequestUrl = requestUrl
 	    const strategyField = activeFilter?.field ?? filter?.field ?? 'brand'
 	    const recommendationName = resolveStrategyTitle(strategyField, strategyNames)
-	    console.log('[Recommendations] Fetching feed', {
-	      endpoint: requestUrl,
-	      field: strategyField,
-	      value: activeFilter?.value ?? filter?.value
-	    })
-	    const fetchResponse = async (url: string) =>
-	      await $fetch<{ name?: string; items?: RawRecommendation[] }>(url, {
+	    console.log(JSON.stringify({
+	      message: 'recommendations_feed_requested',
+	      request_id: requestId,
+	      strategy: strategyField
+	    }))
+	    const fetchResponse = async (url: string) => {
+	      const upstream = new URL(url)
+	      const prefix = '/recommendations-api/'
+	      const internalBase = typeof config.recommendationsInternalApiBase === 'string' ? config.recommendationsInternalApiBase : ''
+	      const localRequest = internalBase && upstream.hostname === 'demo.live-server1.com' && upstream.pathname.startsWith(prefix)
+	      const target = localRequest
+	        ? new URL(internalBase)
+	        : upstream
+	      if (localRequest) {
+	        target.pathname = upstream.pathname.slice(prefix.length - 1)
+	        target.search = upstream.search
+	      }
+	      return $fetch<{ name?: string; items?: RawRecommendation[] }>(target.toString(), {
 	        headers: {
 	          Authorization: `Bearer ${apiKey}`,
-	          Accept: 'application/json'
+	          Accept: 'application/json',
+	          ...(localRequest && requestId ? { 'X-Request-ID': requestId } : {})
 	        }
 	      })
+	    }
 
 	    let response: { name?: string; items?: RawRecommendation[] } | null = null
 	    try {
