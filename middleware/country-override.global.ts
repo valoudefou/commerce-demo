@@ -1,10 +1,10 @@
-import { CONFIDENCE_COUNTRY_COOKIE, countryFromQueryValue } from '@/utils/geoCountry'
+import { STOREFRONT_COUNTRY_COOKIE, countryFromQueryValue } from '@/utils/geoCountry'
 
 export default defineNuxtRouteMiddleware((to) => {
   const country = countryFromQueryValue(to.query.country)
   if (!country) return
 
-  const cookie = useCookie<string | null>(CONFIDENCE_COUNTRY_COOKIE, {
+  const cookie = useCookie<string | null>(STOREFRONT_COUNTRY_COOKIE, {
     path: '/',
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 365

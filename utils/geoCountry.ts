@@ -9,7 +9,7 @@ const COUNTRY_ALIASES: Record<string, string> = {
   'MAINLAND_CHINA': 'CN'
 }
 
-export const CONFIDENCE_COUNTRY_COOKIE = 'confidence-country'
+export const STOREFRONT_COUNTRY_COOKIE = 'storefront-country'
 
 export function normalizeCountry(value: unknown): string {
   if (typeof value !== 'string') return ''

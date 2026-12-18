@@ -182,12 +182,6 @@ export default defineNuxtConfig({
       expoBackupHost: env.NUXT_MOBILE_EXPO_BACKUP_HOST || '192.168.1.63',
       siteEntryUrl: env.NUXT_MOBILE_SITE_ENTRY_URL || 'https://demo.live-server1.com/trial',
     },
-    confidence: {
-      clientSecret: env.NUXT_CONFIDENCE_CLIENT_SECRET || '',
-      region: env.NUXT_CONFIDENCE_REGION || 'eu',
-      // Point this at a local/sidecar resolver when hosting a China-side copy.
-      resolveBaseUrl: env.NUXT_CONFIDENCE_RESOLVE_BASE_URL || ''
-    },
     receiptApiBase:
       env.NUXT_RECEIPT_API_BASE
       || env.NUXT_PUBLIC_RECEIPT_API_BASE

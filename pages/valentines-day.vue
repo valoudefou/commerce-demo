@@ -1,6 +1,5 @@
 <template>
-  <ValentinesDayRedesign v-if="showRedesign" />
-  <div v-else class="space-y-10">
+  <div class="space-y-10">
     <section class="space-y-4">
       <div class="rounded-3xl bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 p-6 shadow-sm ring-1 ring-rose-100 sm:p-10">
 	        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -535,15 +534,13 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useCookie, useRoute, useRouter } from '#imports'
+import { useRoute, useRouter } from '#imports'
 
 import type { Product } from '@/types/product'
-import ValentinesDayRedesign from '@/components/ValentinesDayRedesign.vue'
 import ValentinesProductCard from '@/components/ValentinesProductCard.vue'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc'
 
-const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
 const PRODUCTS_ENDPOINT = '/api/valentines-products'
 const PRICE_SLIDER_STEP = 1
 const PRICE_FALLBACK_MIN = 0
@@ -556,47 +553,6 @@ const MERCH_CATEGORY_ID = 'Shoes'
 
 const route = useRoute()
 const router = useRouter()
-
-const generateVisitorId = () => {
-  if (typeof globalThis.crypto?.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID()
-  }
-
-  const bytes = new Uint8Array(16)
-  if (typeof globalThis.crypto?.getRandomValues === 'function') {
-    globalThis.crypto.getRandomValues(bytes)
-  } else {
-    for (let index = 0; index < bytes.length; index += 1) {
-      bytes[index] = Math.floor(Math.random() * 256)
-    }
-  }
-
-  bytes[6] = (bytes[6] & 0x0f) | 0x40
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
-  return [
-    hex.slice(0, 4).join(''),
-    hex.slice(4, 6).join(''),
-    hex.slice(6, 8).join(''),
-    hex.slice(8, 10).join(''),
-    hex.slice(10, 16).join('')
-  ].join('-')
-}
-
-const visitorIdCookie = useCookie<string>(VISITOR_COOKIE_NAME, {
-  maxAge: 60 * 60 * 24 * 365,
-  path: '/',
-  sameSite: 'lax'
-})
-
-if (!visitorIdCookie.value) {
-  visitorIdCookie.value = generateVisitorId()
-}
-
-const visitorId = computed(() => visitorIdCookie.value || '')
-const { data: confidenceFlags } = await useConfidenceFlags(visitorId)
-const showRedesign = computed(() => confidenceFlags.value?.flags['valentines-day-redesign']?.enabled === true)
 
 type ValentinesResponse = {
   products?: Product[]
@@ -1122,7 +1078,6 @@ const fetchSearchResultsRecommendations = async () => {
 watch(
   () => visibleProductIds.value.join(','),
   () => {
-    if (showRedesign.value) return
     void fetchSearchResultsRecommendations()
   }
 )
@@ -1411,10 +1366,6 @@ const syncStateFromQuery = async () => {
 }
 
 const ensureInitialLoad = async () => {
-  if (showRedesign.value) {
-    pending.value = false
-    return
-  }
   await syncStateFromQuery()
   if (!allProducts.value.length) {
     await fetchValentinesProducts()
@@ -1427,7 +1378,6 @@ const ensureInitialLoad = async () => {
 void ensureInitialLoad()
 
 watch(giftSearch, (value) => {
-  if (showRedesign.value) return
   const term = normalizeGiftQuery(value)
   if (!term) {
     void performAutocomplete('')
@@ -1437,7 +1387,6 @@ watch(giftSearch, (value) => {
 })
 
 watch(headlineWord, () => {
-  if (showRedesign.value) return
   const value = headlineWord.value.trim()
   if (!value) {
     scheduleHeadlineSearch()
@@ -1461,12 +1410,10 @@ const queryState = computed(() => ({
 }))
 
 watch(() => route.query, () => {
-  if (showRedesign.value) return
   void syncStateFromQuery()
 })
 
 watch(queryState, (next) => {
-  if (showRedesign.value) return
   if (syncingFromRoute) return
   const cleaned = Object.fromEntries(
     Object.entries(next).filter(([, value]) => value !== undefined)
@@ -1477,14 +1424,12 @@ watch(queryState, (next) => {
 watch(
   () => JSON.stringify(queryState.value),
   () => {
-    if (showRedesign.value) return
     currentPage.value = 0
     lastSearchKey = ''
   }
 )
 
 watch(priceBounds, (bounds) => {
-  if (showRedesign.value) return
   if (priceMin.value !== null) {
     setPriceMin(priceMin.value)
   }

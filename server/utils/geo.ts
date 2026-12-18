@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 import { getCookie, getHeader, getQuery, setCookie } from 'h3'
 
 import {
-  CONFIDENCE_COUNTRY_COOKIE,
+  STOREFRONT_COUNTRY_COOKIE,
   countryFromAcceptLanguage,
   countryFromQueryValue,
   normalizeCountry
@@ -23,7 +23,7 @@ const GEO_HEADERS = [
 ]
 
 const persistCountryCookie = (event: H3Event, country: string) => {
-  setCookie(event, CONFIDENCE_COUNTRY_COOKIE, country, {
+  setCookie(event, STOREFRONT_COUNTRY_COOKIE, country, {
     path: '/',
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 365
@@ -46,7 +46,7 @@ export function resolveRequestCountry(event: H3Event): ResolvedCountry {
     return { country: fromQuery, source: 'query' }
   }
 
-  const fromCookie = normalizeCountry(getCookie(event, CONFIDENCE_COUNTRY_COOKIE))
+  const fromCookie = normalizeCountry(getCookie(event, STOREFRONT_COUNTRY_COOKIE))
   if (fromCookie) {
     return { country: fromCookie, source: 'cookie' }
   }
