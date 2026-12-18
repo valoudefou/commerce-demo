@@ -25,6 +25,7 @@
           <h3 class="font-semibold uppercase tracking-wide text-slate-900">Support</h3>
           <ul class="mt-4 space-y-3">
             <li><a href="mailto:hello@commerce.demo" class="hover:text-primary-600">Contact</a></li>
+            <li><NuxtLink to="/mobile" class="hover:text-primary-600">iOS App</NuxtLink></li>
             <li><a href="#" class="hover:text-primary-600">Shipping & Returns</a></li>
             <li><a href="#" class="hover:text-primary-600">FAQ</a></li>
           </ul>
