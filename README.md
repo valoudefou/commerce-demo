@@ -2,7 +2,7 @@
 
 I built and operate this storefront end to end, from the Nuxt frontend and catalog worker to the Kubernetes recommendation service, Java checkout, Go receipt service, databases, and network edge. For demos, I tailor the product catalog in Google Sheets without redeploying the storefront.
 
-[Try the storefront](https://demo.live-server1.com/trial). Enter **CARTIER**, open a product, and add it to your cart. Guest checkout creates a real order record and can send a confirmation email. The demo does not charge a payment card.
+[Try the storefront](https://demo.live-server1.com/trial). Enter **CARTIER**, open a product, and add it to your cart. Guest checkout creates a real order record and can send a confirmation email. The demo lets you simulate a payment without charging a card.
 
 ## Architecture
 
