@@ -78,18 +78,20 @@ Commerce shares a PostgreSQL primary with a synchronous standby managed by Patro
 ```mermaid
 flowchart LR
     Browser["Browser events and Web Vitals"] -->|"Via the Nuxt relay"| Collector["OpenTelemetry Collector"]
-    Apps["Instrumented Commerce services"] --> Collector
+    Apps["Instrumented Commerce services"] -->|"OTLP"| Collector
     Logs["Gateway and backend logs"] -->|"Via log collectors"| Collector
     Collector --> Loki[("Loki<br/>Logs and browser events")]
     Collector --> Tempo[("Tempo<br/>Request traces")]
-    Collector -->|"Scraped metrics"| Prometheus[("Prometheus<br/>Metrics")]
-    Exporters["Infrastructure exporters"] -->|"Direct scrape"| Prometheus
+    Collector -->|"Sheets and span metrics"| Prometheus[("Prometheus<br/>Primary and standby")]
+    Exporters["Infrastructure exporters and<br/>recommendation histograms"] -->|"Direct scrape"| Prometheus
     Loki --> Grafana["Grafana<br/>Commerce Overview"]
     Tempo --> Grafana
     Prometheus --> Grafana
 ```
 
 Grafana shows service health, checkout and receipt activity, Sheets delivery outcomes, and browser analytics.
+
+Recommendation p95 uses one histogram per K3s replica, exposed through Node Exporter’s textfile collector.
 
 To investigate a slow or failed request, select its Nginx request ID in Grafana. Nuxt forwards that ID and the OpenTelemetry trace context to the recommendation and order services. Grafana filters Loki to the gateway entry and any backend logs carrying the ID, and shows the Tempo trace when it was sampled. The Collector preserves validated correlation IDs while sanitizing log messages.
 
