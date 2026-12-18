@@ -60,7 +60,7 @@ flowchart TB
 
 ## Availability and hosting
 
-The catalog API, search, autocomplete, Java orders, and Go receipts run on two private hosts. HAProxy health-checks both replicas and routes traffic to the healthy one if a replica fails. Recommendations use two K3s replicas for normal traffic, with a Docker replica on each host as a fallback. PostgreSQL uses a synchronous standby managed by Patroni, and Redis uses Sentinel to coordinate failover.
+The catalog API, search, autocomplete, Java orders, and Go receipts run on two private hosts. HAProxy health-checks both replicas and routes traffic to the healthy one if a replica fails. Recommendations run on two K3s replicas, one per private host, behind health-checked HAProxy routing. PostgreSQL uses a synchronous standby managed by Patroni, and Redis uses Sentinel to coordinate failover.
 
 **Planned edge separation.** The internet-facing host will serve the websites, proxy requests, and act as the SSH jump host. Backend services, databases, Kubernetes state, failover coordination, and application credentials will stay on the private network. The migration is pending. Maintaining automatic failover after the loss of either private host requires a third private voting host.
 
