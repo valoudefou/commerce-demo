@@ -29,6 +29,7 @@ flowchart TB
                 Reco["Recommendation API<br/>Two replicas rank products"]
             end
             CatalogDB[("PostgreSQL<br/>Catalog data")]
+            Cache[("Redis<br/>Catalog response cache")]
             StaffStore["Private Nuxt storefront"]
             Orders["Java checkout and orders<br/>Input validation and signed recovery tokens"]
             OrdersDB[("PostgreSQL<br/>Checkouts, purchases, and line items")]
@@ -50,6 +51,8 @@ flowchart TB
     Router --> Catalog
     Router --> Reco
     Catalog -->|"Reads catalog"| CatalogDB
+    Catalog -->|"Reads and writes cached responses"| Cache
+    Worker -.->|"Invalidates stale catalog cache"| Cache
     Reco -->|"Reads product data and ranks results"| CatalogDB
 
     StaffStore -->|"Submits checkout"| Orders
@@ -64,13 +67,22 @@ flowchart TB
     classDef storage fill:#fff7ed,stroke:#c2410c,color:#431407,stroke-width:1.5px
     class Edge,PublicStore,Simulation entry
     class Worker,Catalog,Router,Reco,StaffStore,Orders,Confirmation,Receipts service
-    class Sheets,CatalogDB,OrdersDB storage
+    class Sheets,CatalogDB,OrdersDB,Cache storage
+```
+
+### Recommendation observability
+
+```mermaid
+flowchart LR
+    Reco["Recommendation API<br/>K3s"] -->|"OpenTelemetry traces<br/>OTLP"| Tempo[("Grafana Tempo<br/>Trace storage")]
+    Grafana["Grafana<br/>Trace exploration"] -->|"Queries traces"| Tempo
 ```
 
 ## How it works
 
-- **Catalog updates.** I edit products in Google Sheets. A scheduled worker reads the changes and upserts them into PostgreSQL. Nuxt loads catalog data through the catalog API, so content changes follow the sync cycle.
+- **Catalog updates.** I edit products in Google Sheets. A scheduled worker reads the changes and upserts them into PostgreSQL. Nuxt reads products through the catalog API. The API caches responses in Redis, and the worker invalidates the cache when the catalog changes.
 - **Product recommendations.** HAProxy sends recommendation requests to two replicas in my K3s cluster. The service reads catalog data and ranks products for the storefront.
+- **Recommendation traces.** OpenTelemetry instruments recommendation requests. The service sends traces to Tempo over OTLP, and Grafana queries Tempo to display them.
 - **Private checkout and receipts.** The Java service validates checkout requests, persists orders and line items in PostgreSQL, sends order notifications through SMTP, and returns an order reference. The Nuxt confirmation page uses that reference to request a PDF from the Go receipt service. The Go service reads order details from Java and generates the invoice.
 - **Public trial.** The demo uses test payment details and a browser-only confirmation. It collects no personal details and creates no backend order or charge.
 
