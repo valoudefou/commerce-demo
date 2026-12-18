@@ -70,38 +70,19 @@ Recommendations run only on K3s, with one replica per private host. K3s restarts
 
 ```mermaid
 flowchart LR
-    Browser["Browser<br/>Page views, checkout events, errors and Web Vitals"]
-    Relay["Nuxt<br/>Same-origin telemetry endpoint"]
-    Nginx["Nginx<br/>Access and error logs"]
-    LogCollectors["Host and Kubernetes log collectors"]
-    Apps["Nuxt, Catalog API, catalog worker,<br/>Java orders and Go receipts"]
-    Reco["K3s recommendation service<br/>OpenTelemetry traces"]
-    Metrics["Infrastructure metrics<br/>HAProxy, PostgreSQL, Redis, Docker and K3s"]
-    Collector["OpenTelemetry Collector"]
-    Loki[("Loki<br/>Logs and browser events")]
-    Tempo[("Tempo<br/>Request traces")]
-    Prometheus[("Prometheus<br/>Metrics")]
-    Grafana["Grafana<br/>Commerce Overview"]
-
-    Browser --> Relay -->|"OTLP"| Collector
-    Nginx -->|"File logs"| LogCollectors
-    Reco -->|"Pod logs"| LogCollectors
-    LogCollectors -->|"OTLP"| Collector
-    Apps -->|"Service telemetry"| Collector
-    Reco -->|"OTLP traces"| Collector
-    Prometheus -->|"Scrapes infrastructure exporters"| Metrics
-    Prometheus -->|"Scrapes Commerce metrics"| Collector
-    Collector --> Loki
-    Collector --> Tempo
-    Grafana -->|"Queries"| Loki
-    Grafana -->|"Queries"| Tempo
-    Grafana -->|"Queries"| Prometheus
+    Browser["Browser events and Web Vitals"] -->|"Via the Nuxt relay"| Collector["OpenTelemetry Collector"]
+    Apps["Commerce services, including recommendations"] --> Collector
+    Logs["Nginx and Kubernetes logs"] -->|"Via log collectors"| Collector
+    Collector --> Loki[("Loki<br/>Logs and browser events")]
+    Collector --> Tempo[("Tempo<br/>Request traces")]
+    Collector -->|"Scraped metrics"| Prometheus[("Prometheus<br/>Metrics")]
+    Exporters["Infrastructure exporters"] -->|"Direct scrape"| Prometheus
+    Loki --> Grafana["Grafana<br/>Commerce Overview"]
+    Tempo --> Grafana
+    Prometheus --> Grafana
 ```
 
-- Grafana dashboards track Nginx upstream health, request latency, service traces, checkout and receipt activity, Google Sheets delivery outcomes, and browser analytics.
-- Nginx request IDs link access logs to sampled Tempo traces for troubleshooting.
-- Browser analytics use a same-origin OpenTelemetry relay. The recommendation service ranks locally and sends traces through the OpenTelemetry Collector to Tempo.
-- The Collector processes and filters telemetry before exporting it. Prometheus scrapes infrastructure exporters directly and collects Commerce metrics exposed by the Collector.
+Grafana shows service health, checkout and receipt activity, Sheets delivery outcomes, and browser analytics. An Nginx request ID links an access log entry to its sampled Tempo trace so you can follow a slow or failed request.
 
 ## How checkout works
 
