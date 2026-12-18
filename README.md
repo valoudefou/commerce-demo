@@ -71,6 +71,7 @@ flowchart LR
     Browser["Browser<br/>Page views, checkout events, errors and Web Vitals"]
     Relay["Nuxt<br/>Same-origin telemetry endpoint"]
     Nginx["Nginx<br/>Access and error logs"]
+    LogCollectors["Host and Kubernetes log collectors"]
     Apps["Nuxt, Catalog API, catalog worker,<br/>Java orders and Go receipts"]
     Reco["K3s recommendation service<br/>OpenTelemetry traces"]
     Metrics["Infrastructure metrics<br/>HAProxy, PostgreSQL, Redis, Docker and K3s"]
@@ -81,13 +82,15 @@ flowchart LR
     Grafana["Grafana<br/>Commerce Overview"]
 
     Browser --> Relay -->|"OTLP"| Collector
-    Nginx -->|"File logs"| Collector
+    Nginx -->|"File logs"| LogCollectors
+    Reco -->|"Pod logs"| LogCollectors
+    LogCollectors -->|"OTLP"| Collector
     Apps -->|"Service telemetry"| Collector
-    Reco -->|"OTLP"| Tempo
-    Metrics -->|"Scraped and federated metrics"| Collector
+    Reco -->|"OTLP traces"| Collector
+    Prometheus -->|"Scrapes infrastructure exporters"| Metrics
+    Prometheus -->|"Scrapes Commerce metrics"| Collector
     Collector --> Loki
     Collector --> Tempo
-    Collector -->|"Exposes metrics for scraping"| Prometheus
     Grafana -->|"Queries"| Loki
     Grafana -->|"Queries"| Tempo
     Grafana -->|"Queries"| Prometheus
@@ -95,7 +98,8 @@ flowchart LR
 
 - Grafana dashboards track Nginx upstream health, request latency, service traces, checkout and receipt activity, Google Sheets delivery outcomes, and browser analytics.
 - Nginx request IDs link access logs to sampled Tempo traces for troubleshooting.
-- Browser analytics use a same-origin OpenTelemetry relay. The recommendation service ranks locally and sends OpenTelemetry traces directly to Tempo.
+- Browser analytics use a same-origin OpenTelemetry relay. The recommendation service ranks locally and sends traces through the OpenTelemetry Collector to Tempo.
+- The Collector processes and filters telemetry before exporting it. Prometheus scrapes infrastructure exporters directly and collects Commerce metrics exposed by the Collector.
 
 ## How checkout works
 
