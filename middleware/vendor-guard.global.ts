@@ -51,7 +51,7 @@ export default defineNuxtRouteMiddleware((to) => {
     }
   }
 
-  if (to.path.startsWith('/trial')) {
+  if (to.path.startsWith('/trial') || to.path.startsWith('/mobile')) {
     return
   }
 

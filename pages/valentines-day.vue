@@ -1,4 +1,5 @@
 <template>
+  <template v-if="!isRedesignEnabled">
   <div class="space-y-10">
     <section class="space-y-4">
       <div class="rounded-3xl bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 p-6 shadow-sm ring-1 ring-rose-100 sm:p-10">
@@ -530,13 +531,16 @@
       </div>
     </Transition>
   </div>
+  </template>
+  <ValentinesDayRedesign v-else :products="allProducts" />
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute, useRouter } from '#imports'
+import { useCookie, useRoute, useRouter } from '#imports'
 
 import type { Product } from '@/types/product'
+import ValentinesDayRedesign from '@/components/ValentinesDayRedesign.vue'
 import ValentinesProductCard from '@/components/ValentinesProductCard.vue'
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc'
@@ -550,9 +554,51 @@ const SEARCH_ENDPOINT = '/api/merch'
 const SEARCH_HITS_PER_PAGE = 48
 const SEARCH_PLACEHOLDER_IMAGE = '/images/placeholder.svg'
 const MERCH_CATEGORY_ID = 'Shoes'
+const VISITOR_COOKIE_NAME = 'confidence-visitor-id'
 
 const route = useRoute()
 const router = useRouter()
+
+const generateVisitorId = () => {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID()
+  }
+
+  const bytes = new Uint8Array(16)
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes)
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256)
+    }
+  }
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0'))
+  return [
+    hex.slice(0, 4).join(''),
+    hex.slice(4, 6).join(''),
+    hex.slice(6, 8).join(''),
+    hex.slice(8, 10).join(''),
+    hex.slice(10, 16).join('')
+  ].join('-')
+}
+
+const visitorIdCookie = useCookie<string>(VISITOR_COOKIE_NAME, {
+  maxAge: 60 * 60 * 24 * 365,
+  path: '/',
+  sameSite: 'lax'
+})
+
+if (!visitorIdCookie.value) {
+  visitorIdCookie.value = generateVisitorId()
+}
+
+const visitorId = computed(() => visitorIdCookie.value || '')
+const { data: flagsData } = useConfidenceFlags(visitorId)
+const isRedesignEnabled = computed(() => flagsData.value?.flags?.['valentines-day-redesign']?.enabled ?? false)
 
 type ValentinesResponse = {
   products?: Product[]
