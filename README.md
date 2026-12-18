@@ -1,6 +1,6 @@
 # Val Commerce Demo
 
-A modern ecommerce experience built with [Nuxt 3](https://nuxt.com) and [Vue 3](https://vuejs.org). The demo showcases a high-end apparel brand with product listings, detailed product pages, a persistent cart, editorial storytelling, and marketing capture moments. The project is configured to deploy easily to [Vercel](https://vercel.com/).
+A modern ecommerce experience built with [Nuxt 3](https://nuxt.com) and [Vue 3](https://vuejs.org). The demo showcases a high-end apparel brand with product listings, detailed product pages, a persistent cart, editorial storytelling, and marketing capture moments.
 
 ## Features
 
@@ -8,7 +8,6 @@ A modern ecommerce experience built with [Nuxt 3](https://nuxt.com) and [Vue 3](
 - 🎨 Responsive Tailwind CSS design with reusable Vue components
 - 🛒 Persistent cart composable with add, update, and remove capabilities
 - 📚 Editorial storytelling and marketing sections to show brand narrative
-- ☁️ Ready-to-deploy configuration for Vercel hosting
 
 ## Getting started
 
@@ -38,15 +37,6 @@ A modern ecommerce experience built with [Nuxt 3](https://nuxt.com) and [Vue 3](
    npm run preview
    ```
 
-## Deployment on Vercel
-
-The project includes a `vercel.json` file and Nuxt Nitro configuration to target the Vercel runtime. To deploy:
-
-1. Push the repository to GitHub (or your preferred Git provider).
-2. Import the project into Vercel and select the repository.
-3. Use the default build command (`npm run build`) and install command (`npm install`).
-4. Vercel will detect the Nuxt framework, build the application, and provision serverless functions automatically.
-
 ## Project structure
 
 ```
@@ -60,8 +50,7 @@ The project includes a `vercel.json` file and Nuxt Nitro configuration to target
 ├── public/
 ├── server/
 ├── types/
-├── nuxt.config.ts
-└── vercel.json
+└── nuxt.config.ts
 ```
 
 Feel free to adapt the content, styling, and data model to suit your own brand.
