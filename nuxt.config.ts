@@ -83,14 +83,6 @@ export default defineNuxtConfig({
           content:
             'Modern e-commerce demo built with Nuxt 3 showcasing a responsive storefront, product detail pages, and a shopping cart experience.'
         }
-      ],
-      script: [
-        {
-          src: 'https://demo.live-server1.com/umami/script.js',
-          defer: true,
-          'data-website-id': 'd338060c-3d76-4652-a5e0-d6e0fb89a46f',
-          'data-host-url': 'https://demo.live-server1.com/umami'
-        }
       ]
     }
   },
