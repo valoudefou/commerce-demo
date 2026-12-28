@@ -19,7 +19,7 @@ flowchart TB
         Store["Single Nuxt storefront<br/>Catalog, cart, guest checkout and confirmation"]
 
         Worker["Catalog sync worker"]
-        Router["HAProxy<br/>Health-checked routing"]
+        Router["Load balancer (HAProxy)"]
         Catalog["Catalog API<br/>Docker"]
         Discovery["Search and autocomplete<br/>K3s"]
         Reco["Recommendations<br/>K3s"]
@@ -67,7 +67,7 @@ flowchart TB
 | K3s | Catalog search, autocomplete, and recommendations |
 | Docker | Catalog API, Java orders, and Go receipts on both private hosts. The catalog sync worker runs on one host. |
 
-HAProxy health-checks the replicated services. Each K3s API has two replicas, one per private host. K3s restarts failed containers and replaces lost pods. If both replicas of a service are unavailable, HAProxy resumes routing once a replica passes its health checks.
+The load balancer (HAProxy) health-checks the replicated services. Each K3s API has two replicas, one per private host. K3s restarts failed containers and replaces lost pods. If both replicas of a service are unavailable, the load balancer resumes routing once a replica passes its health checks.
 
 Commerce shares a PostgreSQL primary with a synchronous standby managed by Patroni. Redis uses Sentinel to coordinate failover.
 
