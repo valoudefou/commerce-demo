@@ -19,7 +19,7 @@ flowchart TB
         Store["Single Nuxt storefront<br/>Catalog, cart, guest checkout and confirmation"]
 
         Worker["Catalog sync worker"]
-        Router["Load balancer (HAProxy)"]
+        Router["Nginx stream<br/>Private TCP routes"]
         Catalog["Catalog API<br/>Docker"]
         Discovery["Search and autocomplete<br/>K3s"]
         Reco["Recommendations<br/>K3s"]
@@ -35,7 +35,7 @@ flowchart TB
     Worker -->|"Reads catalog"| CatalogSheet
     Worker -->|"Upserts products"| DB
     Worker -.->|"Invalidates stale responses"| Redis
-    Store -->|"Catalog, discovery, checkout and receipts"| Router
+    Store -->|"Catalog, discovery, recommendations, checkout and receipts"| Router
     Router --> Catalog
     Router --> Discovery
     Router --> Reco
@@ -67,9 +67,11 @@ flowchart TB
 | K3s | Catalog search, autocomplete, and recommendations |
 | Docker | Catalog API, Java orders, and Go receipts on both private hosts. The catalog sync worker runs on one host. |
 
-The load balancer (HAProxy) health-checks the replicated services. Each K3s API has two replicas, one per private host. K3s restarts failed containers and replaces lost pods. If both replicas of a service are unavailable, the load balancer resumes routing once a replica passes its health checks.
+Nginx handles both public HTTPS requests and private TCP connections. Its stream module distributes new API connections across the two private hosts. If a connection fails to open, Nginx can try the other host. This passive check cannot detect an application error after the connection opens.
 
-Commerce shares a PostgreSQL primary with a synchronous standby managed by Patroni. Redis uses Sentinel to coordinate failover.
+Each K3s API has one replica per private host. K3s restarts failed containers and replaces lost pods.
+
+Patroni manages the PostgreSQL primary and synchronous standby. A routing service checks which PostgreSQL node reports itself as primary. For Redis, it requires agreement from two Sentinels and confirms the selected node’s role. It updates Nginx so new connections reach the current primary for each database.
 
 **Planned edge separation.** The internet-facing host will serve the websites, proxy requests, and act as the SSH jump host. Backend services, databases, Kubernetes state, failover coordination, and application credentials will stay on the private network. The migration is pending. Maintaining automatic failover after the loss of either private host requires a third private voting host.
 
